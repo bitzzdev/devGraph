@@ -39,9 +39,14 @@ try {
     const out = gifs ? "examples/animated" : "examples/showcase";
     await mkdir(out, { recursive: true });
     await page.locator(".ranges").getByText("7D").click();
+    const extension = gifs ? "gif" : "png";
+    const variants = process.env.VARIANT
+      ? [process.env.VARIANT]
+      : ["HD", "Pixelated"];
+    await mkdir(out + "/pixelated", { recursive: true });
     let gallery = gifs
-      ? "# Animated graphs\n\nPublic contributions by @bitzzzdev, December 7–13, 2026. Each loop shows one chart with the same data. [Static previews](../showcase/README.md)\n"
-      : "# Wave and animated elements\n\nStatic frames from the Square UI in dark mode. Each column in the elemental views represents one day of GitHub contributions for @bitzzzdev.\n";
+      ? "# Animated graphs\n\nThe same public contributions from @bitzzzdev, December 7 to 13, 2026, shown in both variants. [Static previews](../showcase/README.md)\n"
+      : "# Static previews\n\nEach interval shows one day of GitHub contributions for @bitzzzdev. Motion is disabled. [Animated gallery](../animated/README.md)\n";
     for (const style of styles.slice(styles.indexOf("Wave"))) {
       await page.locator(".tiles").getByText(style, { exact: true }).click();
       await card
@@ -54,22 +59,30 @@ try {
         .locator(".number small")
         .evaluate((e, date) => (e.textContent = "7 days ending " + date), end);
       await page.mouse.move(0, 0);
-      if (gifs) {
-        await animate(card, out + "/" + style + ".gif");
+      const file = style + "." + extension;
+      gallery += "\n## " + style + "\n\n";
+      if (style === "Wave") gallery += "![Wave](" + file + ")\n";
+      else
         gallery +=
-          "\n## " +
+          "| HD | Pixelated |\n| --- | --- |\n| ![" +
           style +
-          "\n\n![" +
+          " HD](" +
+          file +
+          ") | ![" +
           style +
-          " contribution graph](" +
-          style +
-          ".gif)\n";
-        continue;
+          " Pixelated](pixelated/" +
+          file +
+          ") |\n";
+      for (const variant of variants) {
+        if (style === "Wave" && variant !== "HD") continue;
+        if (style !== "Wave")
+          await page.getByLabel("Art variant").selectOption(variant);
+        const path = out + (variant === "HD" ? "/" : "/pixelated/") + file;
+        if (gifs) await animate(card, path);
+        else await card.screenshot({ path });
       }
-      await card.screenshot({ path: out + "/" + style + ".png" });
-      gallery += "\n## " + style + "\n\n![" + style + "](" + style + ".png)\n";
     }
-    await writeFile(out + "/README.md", gallery);
+    if (variants.includes("HD")) await writeFile(out + "/README.md", gallery);
   } else {
     const colors = await page
       .locator(".palette button")

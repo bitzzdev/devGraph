@@ -7,7 +7,7 @@ export async function animate(card, path) {
   await page.evaluate(() => document.fonts.ready);
   const clip = await card.boundingBox();
   const frames = [];
-  for (let i = 0; i < 36; i++) {
+  for (let i = 0; i < 48; i++) {
     const tracks = await card.evaluate((node, t) => {
       const animations = node.getAnimations({ subtree: true });
       for (const animation of animations) {
@@ -22,10 +22,16 @@ export async function animate(card, path) {
               ? 1 / 6
               : 1 / 3;
         if (animation.effect.target.matches(".seal-ring")) cycles = 1 / 6;
+        if (animation.animationName === "dg-chomp") cycles = 10;
+        if (
+          animation.animationName === "dg-flap" ||
+          animation.animationName === "dg-pulse"
+        )
+          cycles = 4;
         animation.currentTime = t * duration * cycles;
       }
       return animations.length;
-    }, i / 36);
+    }, i / 48);
     assert.ok(tracks > 0, path);
     frames.push(await page.screenshot({ clip }));
   }
