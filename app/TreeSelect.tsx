@@ -50,7 +50,6 @@ function defaultRenderNode(
   },
 ): JSX.Element {
   const { selected, disabled, toggle, hasChildren, collapsed } = ctx;
-  const hasChildren = item.children && item.children.length > 0;
   const isFolder = hasChildren && !item.disabled;
   return (
     <button
