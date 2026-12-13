@@ -45,10 +45,21 @@ try {
       : ["HD", "Pixelated"];
     await mkdir(out + "/pixelated", { recursive: true });
     let gallery = gifs
-      ? "# Animated graphs\n\nThe same public contributions from @bitzzzdev, December 7 to 13, 2026, shown in both variants. [Static previews](../showcase/README.md)\n"
-      : "# Static previews\n\nEach interval shows one day of GitHub contributions for @bitzzzdev. Motion is disabled. [Animated gallery](../animated/README.md)\n";
-    for (const style of styles.slice(styles.indexOf("Wave"))) {
+      ? "# Animated graphs\n\nPublic contributions from @bitzzzdev through December 13, 2026. Each pair uses the same data. [Static previews](../showcase/README.md)\n"
+      : "# Static previews\n\nEach pair shows the same GitHub contributions for @bitzzzdev. Motion is disabled. [Animated gallery](../animated/README.md)\n";
+    for (const style of styles) {
       await page.locator(".tiles").getByText(style, { exact: true }).click();
+      const range =
+        style === "Calendar"
+          ? 365
+          : ["Candles", "Bars", "Area", "Line", "Dots", "Wave"].includes(style)
+            ? 30
+            : 7;
+      if (style !== "Calendar")
+        await page
+          .locator(".ranges")
+          .getByText(range + "D", { exact: true })
+          .click();
       await card
         .locator(".metric")
         .evaluate(
@@ -57,26 +68,25 @@ try {
         );
       await card
         .locator(".number small")
-        .evaluate((e, date) => (e.textContent = "7 days ending " + date), end);
+        .evaluate(
+          (e, date) => (e.textContent = date),
+          range + " days ending " + end,
+        );
       await page.mouse.move(0, 0);
       const file = style + "." + extension;
       gallery += "\n## " + style + "\n\n";
-      if (style === "Wave") gallery += "![Wave](" + file + ")\n";
-      else
-        gallery +=
-          "| HD | Pixelated |\n| --- | --- |\n| ![" +
-          style +
-          " HD](" +
-          file +
-          ") | ![" +
-          style +
-          " Pixelated](pixelated/" +
-          file +
-          ") |\n";
+      gallery +=
+        "| HD | Pixelated |\n| --- | --- |\n| ![" +
+        style +
+        " HD](" +
+        file +
+        ") | ![" +
+        style +
+        " Pixelated](pixelated/" +
+        file +
+        ") |\n";
       for (const variant of variants) {
-        if (style === "Wave" && variant !== "HD") continue;
-        if (style !== "Wave")
-          await page.getByLabel("Art variant").selectOption(variant);
+        await page.getByLabel("Art variant").selectOption(variant);
         const path = out + (variant === "HD" ? "/" : "/pixelated/") + file;
         if (gifs) await animate(card, path);
         else await card.screenshot({ path });

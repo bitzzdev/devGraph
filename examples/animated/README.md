@@ -1,10 +1,54 @@
 # Animated graphs
 
-The same public contributions from @bitzzzdev, December 7 to 13, 2026, shown in both variants. [Static previews](../showcase/README.md)
+Public contributions from @bitzzzdev through December 13, 2026. Each pair uses the same data. [Static previews](../showcase/README.md)
+
+## Area
+
+| HD | Pixelated |
+| --- | --- |
+| ![Area HD](Area.gif) | ![Area Pixelated](pixelated/Area.gif) |
+
+## Line
+
+| HD | Pixelated |
+| --- | --- |
+| ![Line HD](Line.gif) | ![Line Pixelated](pixelated/Line.gif) |
+
+## Bars
+
+| HD | Pixelated |
+| --- | --- |
+| ![Bars HD](Bars.gif) | ![Bars Pixelated](pixelated/Bars.gif) |
+
+## Candles
+
+| HD | Pixelated |
+| --- | --- |
+| ![Candles HD](Candles.gif) | ![Candles Pixelated](pixelated/Candles.gif) |
+
+## Pie
+
+| HD | Pixelated |
+| --- | --- |
+| ![Pie HD](Pie.gif) | ![Pie Pixelated](pixelated/Pie.gif) |
+
+## Calendar
+
+| HD | Pixelated |
+| --- | --- |
+| ![Calendar HD](Calendar.gif) | ![Calendar Pixelated](pixelated/Calendar.gif) |
+
+## Dots
+
+| HD | Pixelated |
+| --- | --- |
+| ![Dots HD](Dots.gif) | ![Dots Pixelated](pixelated/Dots.gif) |
 
 ## Wave
 
-![Wave](Wave.gif)
+| HD | Pixelated |
+| --- | --- |
+| ![Wave HD](Wave.gif) | ![Wave Pixelated](pixelated/Wave.gif) |
 
 ## Fire
 

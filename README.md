@@ -2,9 +2,15 @@
 
 Plot daily Git activity in React with 24 chart styles. Use the built-in dropdown to switch styles without reloading, or hide it for a fixed chart.
 
-[Usage and props](docs/usage.md) · [Run the playground](docs/playground.md) · [33 animated examples](examples/animated/README.md) · [Static previews](examples/showcase/README.md)
+[Usage and props](docs/usage.md) · [Run the playground](docs/playground.md) · [48 animated examples](examples/animated/README.md) · [Static previews](examples/showcase/README.md)
 
 ![Fire consumes and restores the counts for seven days of public contributions](examples/animated/Fire.gif)
+
+## AI integration skill
+
+The [devgraph skill](.agents/skills/devgraph/SKILL.md) gives coding agents an installation helper, the data contract and verification steps. In a checkout, ask your agent to use `$devgraph` to add a chart. For another project, copy the skill folder into its `.agents/skills` directory and tell the agent where your devGraph checkout lives. The standalone skill archive also includes the source files.
+
+Example request: “Use $devgraph to add a pixelated contribution calendar to my React portfolio. Use the existing counts API, hide the dropdowns and respect reduced motion.”
 
 ## Add a graph to your app
 
@@ -45,13 +51,13 @@ The component works with supplied records. No Git server or access token is need
 
 ## HD and Pixelated
 
-Select an elemental style and use **Art variant** to switch between shaded vector art and 16-by-16 sprites with bitmap digits. Changing variants preserves the selected style, date range and counts. Use `visible={{ variantPicker: false }}` to fix the art direction while keeping the style picker.
+All 24 charts have an **Art variant** menu. Choose HD for smooth vector art or Pixelated for stepped lines, segmented bars, block shading and 16-by-16 sprites. Changing variants preserves the selected style, date range and counts. Use `visible={{ variantPicker: false }}` to fix the art direction while keeping the style picker.
 
 | Serpent in Pixelated | Sun in HD |
 | --- | --- |
 | ![Snake eating the counts in sequence](examples/animated/pixelated/Serpent.gif) | ![Sun pulls in digits and launches them outward](examples/animated/Sun.gif) |
 
-[Compare all 16 pairs](examples/animated/README.md) or [read how each theme moves](docs/usage.md#elemental-animations). Wave has its own curve animation and no art variants.
+[Compare all 24 pairs](examples/animated/README.md) or [read how each theme moves](docs/usage.md#elemental-animations). Set `visible={{ motion: false }}` for a still chart.
 
 The live component respects reduced motion. GIFs loop independently. [View still images](examples/showcase/README.md) for a motion-free gallery.
 

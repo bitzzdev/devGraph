@@ -1,10 +1,54 @@
 # Static previews
 
-Each interval shows one day of GitHub contributions for @bitzzzdev. Motion is disabled. [Animated gallery](../animated/README.md)
+Each pair shows the same GitHub contributions for @bitzzzdev. Motion is disabled. [Animated gallery](../animated/README.md)
+
+## Area
+
+| HD | Pixelated |
+| --- | --- |
+| ![Area HD](Area.png) | ![Area Pixelated](pixelated/Area.png) |
+
+## Line
+
+| HD | Pixelated |
+| --- | --- |
+| ![Line HD](Line.png) | ![Line Pixelated](pixelated/Line.png) |
+
+## Bars
+
+| HD | Pixelated |
+| --- | --- |
+| ![Bars HD](Bars.png) | ![Bars Pixelated](pixelated/Bars.png) |
+
+## Candles
+
+| HD | Pixelated |
+| --- | --- |
+| ![Candles HD](Candles.png) | ![Candles Pixelated](pixelated/Candles.png) |
+
+## Pie
+
+| HD | Pixelated |
+| --- | --- |
+| ![Pie HD](Pie.png) | ![Pie Pixelated](pixelated/Pie.png) |
+
+## Calendar
+
+| HD | Pixelated |
+| --- | --- |
+| ![Calendar HD](Calendar.png) | ![Calendar Pixelated](pixelated/Calendar.png) |
+
+## Dots
+
+| HD | Pixelated |
+| --- | --- |
+| ![Dots HD](Dots.png) | ![Dots Pixelated](pixelated/Dots.png) |
 
 ## Wave
 
-![Wave](Wave.png)
+| HD | Pixelated |
+| --- | --- |
+| ![Wave HD](Wave.png) | ![Wave Pixelated](pixelated/Wave.png) |
 
 ## Fire
 

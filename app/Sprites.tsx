@@ -103,3 +103,40 @@ export function PixelDigit({ digit }: { digit: string }) {
     </svg>
   );
 }
+
+// Keep each observation, then walk intermediate points on a five-unit grid.
+export function pixelTrace(points: number[], smooth: boolean) {
+  const snap = (v: number) => Math.round(v / 5) * 5;
+  if (points.length === 1) return "M500 " + snap(points[0]);
+  const spacing = 1000 / (points.length - 1);
+  let path = "M0 " + snap(points[0]);
+  const steps = Math.max(1, Math.round(spacing / 5));
+  for (let i = 1; i < points.length; i++) {
+    for (let k = 1; k <= steps; k++) {
+      const t = k / steps;
+      const weight = smooth ? t * t * (3 - 2 * t) : t;
+      const y = points[i - 1] + (points[i] - points[i - 1]) * weight;
+      path += "H" + Math.round((i - 1 + t) * spacing) + "V" + snap(y);
+    }
+  }
+  return path;
+}
+
+// Group the cells of each weekday into one path to preserve slice tooltips.
+export function pixelPie(sums: number[]) {
+  const total = sums.reduce((a, b) => a + b, 0);
+  const paths = sums.map(() => "");
+  for (let y = -96; y <= 96; y += 8)
+    for (let x = -96; x <= 96; x += 8) {
+      if (x * x + y * y > 10000) continue;
+      let angle = ((Math.atan2(y, x) / (2 * Math.PI) + 1) % 1) * total;
+      for (let i = 0; i < sums.length; i++) {
+        if (angle < sums[i]) {
+          paths[i] += "M" + (x - 4) + " " + (y - 4) + "h8v8h-8Z";
+          break;
+        }
+        angle -= sums[i];
+      }
+    }
+  return paths;
+}
