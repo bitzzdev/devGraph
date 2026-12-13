@@ -1,0 +1,282 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #f7f8f9;
+  color: #171c22;
+  font:
+    14px Arial,
+    sans-serif;
+}
+header {
+  background: white;
+  border-bottom: 1px solid #e5e7ea;
+}
+nav,
+section,
+strong,
+button,
+label,
+h2,
+.metric,
+.palette,
+.ranges {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+nav {
+  height: 68px;
+  margin: auto;
+  width: min(1180px, 92%);
+}
+strong {
+  font-size: 22px;
+  letter-spacing: -1px;
+}
+strong i {
+  display: grid;
+  place-items: center;
+  background: #059669;
+  color: white;
+  border-radius: 9px;
+  width: 34px;
+  height: 34px;
+}
+.slash {
+  color: #ced2d7;
+  font-size: 21px;
+  margin: 0 6px;
+}
+.crumb,
+p,
+.metric,
+small {
+  color: #69727e;
+}
+.docs {
+  margin-left: auto;
+  margin-right: 12px;
+}
+button,
+label {
+  font: inherit;
+  font-weight: 500;
+  background: white;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+  justify-content: center;
+  border-radius: 8px;
+  padding: 9px 12px;
+}
+button:hover {
+  background: #f1f5f5;
+}
+button svg,
+label svg,
+h2 svg,
+.metric svg {
+  width: 17px;
+  height: 17px;
+}
+main {
+  width: min(1020px, 92%);
+  margin: 44px auto;
+}
+section {
+  justify-content: space-between;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h1 {
+  font-size: 32px;
+  letter-spacing: -1.35px;
+}
+p {
+  margin-top: 7px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+label,
+article,
+.tiles button,
+dialog {
+  border: 1px solid #dfe3e7;
+  box-shadow:
+    0 2px 4px #19274205,
+    0 1px 2px #19274204;
+}
+label {
+  position: relative;
+  white-space: nowrap;
+  padding: 11px 14px;
+}
+select,
+input {
+  cursor: pointer;
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+}
+label:focus-within {
+  outline: 2px solid teal;
+}
+article,
+dialog {
+  background: white;
+  border-radius: 16px;
+  margin-top: 24px;
+  padding: 26px 30px;
+}
+.number {
+  font-size: 36px;
+  font-weight: 600;
+  letter-spacing: -1.5px;
+  margin-top: 6px;
+}
+small {
+  font: 13px Arial;
+  letter-spacing: 0;
+}
+.ranges {
+  background: #f3f5f6;
+  border-radius: 10px;
+  padding: 4px;
+  gap: 2px;
+}
+.ranges button {
+  background: transparent;
+  color: #67717d;
+  font-size: 13px;
+  min-width: 48px;
+}
+.ranges button[aria-pressed="true"] {
+  background: white;
+  color: #171c22;
+  box-shadow: 0 1px 4px #17233322;
+}
+.ranges button:disabled {
+  cursor: default;
+}
+h2 {
+  font-size: 19px;
+  letter-spacing: -0.5px;
+}
+.dark {
+  background: #191e24;
+  color: white;
+  padding: 10px 16px;
+}
+.dark:hover {
+  background: #394149;
+}
+h3 {
+  font-weight: 500;
+  font-size: 14px;
+  margin: 20px 0 11px;
+}
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 12px;
+}
+.tiles button {
+  flex-direction: column;
+  padding: 14px;
+  color: #515b66;
+  border-radius: 10px;
+}
+.tiles svg {
+  width: 25px;
+  height: 25px;
+  stroke-width: 1.7;
+}
+.tiles button[aria-pressed="true"] {
+  background: #effbf6;
+  color: #00865d;
+  border-color: #00a273;
+  box-shadow: inset 0 0 0 0.5px #00a273;
+}
+.palette {
+  gap: 13px;
+  margin-top: 24px;
+}
+.palette h3 {
+  margin: 0 7px 0 0;
+}
+.palette button {
+  border-radius: 100%;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  color: white;
+}
+.palette button:has(svg) {
+  outline: 1px solid #7c868f;
+  outline-offset: 3px;
+}
+.hex {
+  font: 13px monospace;
+  padding: 8px 12px;
+}
+dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(92%, 480px);
+  box-shadow: 0 0 0 100vmax #17233366;
+  max-height: 95vh;
+  overflow: auto;
+}
+pre {
+  background: #f3f5f6;
+  padding: 14px;
+  overflow: auto;
+}
+@media (max-width: 700px) {
+  main {
+    margin: 24px auto;
+  }
+  main > section {
+    align-items: start;
+    flex-direction: column;
+  }
+  article {
+    padding: 18px 12px;
+  }
+  h1 {
+    font-size: 27px;
+  }
+  .tiles {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+  .tiles button {
+    padding: 10px 0;
+    font-size: 12px;
+  }
+  .palette {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .number small,
+  .slash,
+  .crumb {
+    display: none;
+  }
+  .ranges button {
+    min-width: 0;
+    padding: 8px;
+  }
+  .number {
+    font-size: 28px;
+  }
+}
