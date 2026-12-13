@@ -1,6 +1,8 @@
 # GitHub contributions · @bitzzzdev
 
-These 150 Playwright screenshots use [@bitzzzdev’s public GitHub activity](https://github.com/bitzzzdev) from December 14, 2025 through December 13, 2026. The [snapshot](bitzzzdev.json) contains 1,065 contributions across repositories, including activity beyond commits.
+[Wave and eight animated elements in Square dark mode](showcase/README.md)
+
+The 150 classic chart screenshots use [@bitzzzdev’s public GitHub activity](https://github.com/bitzzzdev) from December 14, 2025 through December 13, 2026. The [snapshot](bitzzzdev.json) contains 1,065 contributions across repositories, including activity beyond commits.
 
 Choose a style for all six colors and available ranges. Calendar always shows one year.
 
@@ -22,3 +24,5 @@ Choose a style for all six colors and available ranges. Calendar always shows on
 Run `npm ci`, `npx playwright install chromium`, then `npm run dev`. In another terminal run `npm run examples` at the repository root. Set BASE_URL for a different server or CHROMIUM_PATH for an existing Chromium installation.
 
 Playwright fixes the clock at the snapshot date, supplies the stored counts through a mocked activity response, checks totals, and labels each chart with its source and preset. The custom color picker accepts arbitrary hex values outside this preset gallery.
+
+Run `SHOWCASE=1 npm run examples` for the nine dark previews. The regular command captures all 366 style, preset color and range combinations. Set CAPTURE_STYLES to a comma-separated list to limit it to selected styles.

@@ -27,3 +27,165 @@
   height: 100%;
   border-radius: 3px;
 }
+@font-face {
+  font-family: "Paper Mono";
+  src: url("./PaperMono-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+.devgraph,
+.studio {
+  --surface: #fff;
+  --muted: #596270;
+  --rule: #dfe3e7;
+  --ink: #151619;
+  --base: #f7f8fa;
+  color: var(--ink);
+  background: var(--surface);
+}
+[data-theme="dark"] {
+  --surface: #0a0a0e;
+  --muted: #afb0ba;
+  --rule: #303037;
+  --ink: #f6f6f8;
+  --base: #040406;
+  color-scheme: dark;
+}
+.devgraph .calendar,
+.devgraph .pie,
+.devgraph .empty {
+  font-family: inherit;
+  color: var(--muted);
+}
+.devgraph .calendar {
+  grid-template-rows: repeat(7, max-content);
+  align-content: center;
+  grid-auto-columns: minmax(12px, 1fr);
+  padding: 0;
+  align-items: center;
+}
+.calendar i,
+.calendar > span {
+  aspect-ratio: 1;
+  width: 100%;
+  height: auto;
+  max-width: 18px;
+}
+.calendar small {
+  font-size: 11px;
+  font-family: inherit;
+  line-height: 1;
+  color: inherit;
+}
+.elements {
+  height: 260px;
+  display: flex;
+  align-items: center;
+  overflow: auto;
+  gap: 4px;
+}
+.elements > div {
+  flex: 1;
+  min-width: 66px;
+  text-align: center;
+}
+.stage {
+  height: 142px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-bottom: 1px solid var(--rule);
+  margin-bottom: 10px;
+}
+.stage svg {
+  max-height: 130px;
+  overflow: visible;
+  animation: breathe 3s ease-in-out infinite alternate;
+}
+.elements span {
+  display: block;
+  font-size: 12px;
+  margin-top: 5px;
+  color: var(--muted);
+}
+.elements b {
+  color: var(--ink);
+  font-size: 19px;
+}
+.orbit {
+  transform-origin: center;
+  animation: turn 24s linear infinite;
+}
+.flare,
+.swell {
+  transform-origin: 50% 95%;
+  animation: flicker 0.65s ease-in-out infinite alternate;
+}
+.swell {
+  animation: drift 2s ease-in-out infinite alternate;
+}
+.drift {
+  animation: mist 2.6s ease-in-out infinite alternate;
+}
+.bolt {
+  animation: flash 2.2s infinite;
+}
+.ripple {
+  animation: flow 2s linear infinite;
+}
+@keyframes flow {
+  to {
+    stroke-dashoffset: -80;
+  }
+}
+@keyframes flash {
+  40%,
+  65% {
+    opacity: 0.55;
+  }
+  50%,
+  75% {
+    opacity: 1;
+  }
+}
+@keyframes turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes breathe {
+  to {
+    transform: translateY(-5px);
+  }
+}
+@keyframes flicker {
+  to {
+    transform: skewX(-5deg) scale(0.95, 1.07);
+  }
+}
+@keyframes drift {
+  to {
+    transform: translateY(4px) rotate(5deg);
+  }
+}
+@keyframes mist {
+  to {
+    translate: 8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .devgraph * {
+    animation: none !important;
+  }
+}
+.devgraph[data-ui="Square"] .calendar i {
+  border-radius: 0;
+}
+.devgraph {
+  container-type: inline-size;
+}
+@container (max-width:480px) {
+  .axis span:nth-child(even) {
+    display: none;
+  }
+}
