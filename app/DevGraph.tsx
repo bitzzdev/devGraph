@@ -1,6 +1,7 @@
 "use client";
 import "@fontsource-variable/jetbrains-mono";
 import "./graph.css";
+import { pixelTrace, pixelPie } from "./Sprites";
 import Elements, { inks, type ElementStyle } from "./Elements";
 import { useId, useState } from "react";
 export type Point = { date: string; value: number };
@@ -95,28 +96,26 @@ export default function DevGraph({
       data-theme={theme}
       data-motion={visible.motion !== false}
       data-style={current}
-      data-variant={current in inks ? mode : undefined}
+      data-variant={mode}
       data-ui={ui}
       style={{ fontFamily: font + ",monospace" }}
     >
       <div className="dg-selects">
-        {current in inks &&
-          visible.picker !== false &&
-          visible.variantPicker !== false && (
-            <select
-              aria-label="Art variant"
-              className="dg-picker"
-              value={mode}
-              onChange={(e) => {
-                const value = e.target.value as Variant;
-                setMode(value);
-                onVariantChange?.(value);
-              }}
-            >
-              <option>HD</option>
-              <option>Pixelated</option>
-            </select>
-          )}
+        {visible.picker !== false && visible.variantPicker !== false && (
+          <select
+            aria-label="Art variant"
+            className="dg-picker"
+            value={mode}
+            onChange={(e) => {
+              const value = e.target.value as Variant;
+              setMode(value);
+              onVariantChange?.(value);
+            }}
+          >
+            <option>HD</option>
+            <option>Pixelated</option>
+          </select>
+        )}
         {visible.picker !== false && (
           <select
             className="dg-picker"
@@ -156,6 +155,10 @@ function Plot({
   color = "#0ca474",
 }: Options) {
   const [hover, set] = useState<number>();
+  const pixel = variant === "Pixelated";
+  const sweep = (index: number, size: number) => ({
+    animationDelay: (index / size) * 3.8 - 4.8 + "s",
+  });
   const series = v.series !== false;
   const tooltips = v.tooltip !== false;
   const gradient = useId();
@@ -190,6 +193,7 @@ function Plot({
         0,
       ),
     );
+    const slices = pixel ? pixelPie(sums) : null;
     let angle = 0;
     return (
       <div className="pie">
@@ -203,10 +207,15 @@ function Plot({
             return (
               <path
                 key={i}
+                className="dg-slice"
+                style={sweep(i, 7)}
                 fill={color}
                 opacity={1 - i * 0.12}
-                stroke="var(--surface)"
-                d={`M0 0L${100 * Math.cos(a)} ${100 * Math.sin(a)}A100 100 0 ${b - a > Math.PI ? 1 : 0} 1 ${100 * Math.cos(b)} ${100 * Math.sin(b)}Z`}
+                stroke={pixel ? "none" : "var(--surface)"}
+                d={
+                  slices?.[i] ??
+                  `M0 0L${100 * Math.cos(a)} ${100 * Math.sin(a)}A100 100 0 ${b - a > Math.PI ? 1 : 0} 1 ${100 * Math.cos(b)} ${100 * Math.sin(b)}Z`
+                }
               >
                 {tooltips && <title>{days[i] + " · " + v}</title>}
               </path>
@@ -217,7 +226,9 @@ function Plot({
           <div>
             {days.map((d, i) => (
               <div key={d}>
-                <b style={{ color, opacity: 1 - i * 0.12 }}>●</b>{" "}
+                <b style={{ color, opacity: 1 - i * 0.12 }}>
+                  {pixel ? "■" : "●"}
+                </b>{" "}
                 {v.labels !== false && d} {v.numbers !== false && sums[i]}
               </div>
             ))}
@@ -237,11 +248,13 @@ function Plot({
         {Array.from({ length: offset }, (_, i) => (
           <span key={i} />
         ))}
-        {data.map((p) => (
+        {data.map((p, i) => (
           <i
+            className={p.value ? "dg-day" : undefined}
             key={p.date}
             title={tooltips ? fmt(p.date) + " · " + p.value : undefined}
             style={{
+              ...sweep(i, n),
               background: color,
               visibility: series ? "visible" : "hidden",
               opacity: 0.07 + (0.93 * p.value) / max,
@@ -257,10 +270,18 @@ function Plot({
   const x = (i: number) =>
       bar || candle || m === 1 ? ((i + 0.5) / m) * 1000 : (i / (m - 1)) * 1000,
     y = (v: number) => 200 - (v / top) * 200;
+  const trace =
+    pixel && ["Wave", "Line", "Area"].includes(style)
+      ? pixelTrace(
+          data.map((p) => y(p.value)),
+          style === "Wave",
+        )
+      : "";
   const line = data.map((p, i) => x(i) + "," + y(p.value)).join(" ");
   const wave =
     style === "Wave"
-      ? data
+      ? trace ||
+        data
           .map((p, i) => {
             if (!i) return "M0 " + y(p.value);
             const mid = (x(i - 1) + x(i)) / 2;
@@ -316,6 +337,8 @@ function Plot({
         </div>
       ))}
       <svg
+        className="dg-cartesian"
+        shapeRendering={pixel ? "crispEdges" : undefined}
         width="100%"
         height="200"
         preserveAspectRatio="none"
@@ -340,6 +363,22 @@ function Plot({
         }}
       >
         <defs>
+          <pattern
+            id={gradient + "-dots"}
+            width="6"
+            height="6"
+            patternUnits="userSpaceOnUse"
+          >
+            <path d="M0 0h3v3H0Z" fill={color} opacity=".46" />
+          </pattern>
+          <pattern
+            id={gradient + "-levels"}
+            width="6"
+            height="6"
+            patternUnits="userSpaceOnUse"
+          >
+            <rect width="6" height="5" fill={color} />
+          </pattern>
           <linearGradient id={gradient} x2="0" y2="1">
             <stop stopColor={color} stopOpacity=".34" />
             <stop offset="100%" stopColor={color} stopOpacity=".015" />
@@ -350,7 +389,7 @@ function Plot({
             {v.fill !== false && (
               <path
                 d={wave + " L1000 200H0Z"}
-                fill={"url(#" + gradient + ")"}
+                fill={"url(#" + gradient + (pixel ? "-dots" : "") + ")"}
               />
             )}
             {v.line !== false && (
@@ -379,24 +418,40 @@ function Plot({
             )}
           </>
         )}
-        {series && v.fill !== false && style === "Area" && (
-          <polygon
-            points={"0,200 " + line + " 1000,200"}
-            fill={"url(#" + gradient + ")"}
-          />
+        {series && (style === "Area" || style === "Line") && (
+          <>
+            {style === "Area" && v.fill !== false && (
+              <path
+                d={(trace || "M" + line) + "L1000 200H0Z"}
+                fill={"url(#" + gradient + (pixel ? "-dots" : "") + ")"}
+              />
+            )}
+            {v.line !== false && (
+              <>
+                <path
+                  d={trace || "M" + line}
+                  stroke={color}
+                  fill="none"
+                  strokeWidth={pixel ? 4 : 2.7}
+                  strokeLinejoin={pixel ? "miter" : "round"}
+                  vectorEffect="non-scaling-stroke"
+                />
+                {v.particles !== false && (
+                  <path
+                    className="dg-runner"
+                    d={trace || "M" + line}
+                    pathLength="100"
+                    fill="none"
+                    stroke="white"
+                    strokeOpacity=".86"
+                    strokeWidth="2"
+                    strokeDasharray="5 95"
+                  />
+                )}
+              </>
+            )}
+          </>
         )}
-        {series &&
-          v.line !== false &&
-          (style === "Area" || style === "Line") && (
-            <polyline
-              points={line}
-              stroke={color}
-              fill="none"
-              strokeWidth="2.7"
-              strokeLinejoin="round"
-              vectorEffect="non-scaling-stroke"
-            />
-          )}
         {series &&
           (candle
             ? groups.map((g, i) => {
@@ -404,7 +459,13 @@ function Plot({
                   a = y(v[0]),
                   b = y(v[v.length - 1]);
                 return (
-                  <g key={i} stroke={color}>
+                  <g
+                    key={i}
+                    className="dg-candle"
+                    style={sweep(i, m)}
+                    stroke={color}
+                    strokeWidth={pixel ? 3 : 1}
+                  >
                     {tooltips && <title>{v.join(", ")}</title>}
                     <path
                       d={`M${x(i)} ${y(Math.max(...v))}V${y(Math.min(...v))}`}
@@ -414,7 +475,13 @@ function Plot({
                       width="48"
                       y={Math.min(a, b)}
                       height={Math.max(2, Math.abs(a - b))}
-                      fill={a >= b ? color : "var(--surface)"}
+                      fill={
+                        a >= b
+                          ? pixel
+                            ? "url(#" + gradient + "-levels)"
+                            : color
+                          : "var(--surface)"
+                      }
                     />
                   </g>
                 );
@@ -423,23 +490,29 @@ function Plot({
                 bar ? (
                   <rect
                     key={i}
+                    className="dg-bar"
+                    style={sweep(i, n)}
                     x={x(i) - 330 / n}
                     width={660 / n}
                     y={y(p.value)}
                     height={200 - y(p.value)}
-                    rx="2"
-                    fill={color}
+                    rx={pixel ? 0 : 2}
+                    fill={pixel ? "url(#" + gradient + "-levels)" : color}
                   />
                 ) : style === "Dots" ||
                   (v.markers !== false && (i === h || i === n - 1)) ? (
-                  <circle
+                  <rect
                     key={i}
-                    cx={x(i)}
-                    cy={y(p.value)}
-                    r="4.6"
+                    className="dg-point"
+                    style={sweep(i, n)}
+                    x={x(i) - 5}
+                    y={y(p.value) - 5}
+                    width={10}
+                    height={10}
+                    rx={pixel ? 0 : 5}
                     fill={color}
                     stroke="var(--surface)"
-                    strokeWidth="2"
+                    strokeWidth={pixel ? 1 : 2}
                   />
                 ) : null,
               ))}
