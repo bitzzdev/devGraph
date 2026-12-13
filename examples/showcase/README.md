@@ -37,3 +37,19 @@ Static frames from the Square UI in dark mode. Each column in the elemental view
 ## Wind
 
 ![Wind](Wind.png)
+
+## Kitsune
+
+![Kitsune](Kitsune.png)
+
+## Koi
+
+![Koi](Koi.png)
+
+## Spirit
+
+![Spirit](Spirit.png)
+
+## Sigil
+
+![Sigil](Sigil.png)
