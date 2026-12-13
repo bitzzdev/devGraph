@@ -1,6 +1,6 @@
 # GitHub contributions · @bitzzzdev
 
-[17 animated GIFs](animated/README.md) · [Static previews](showcase/README.md)
+[33 animated GIFs](animated/README.md) · [Static previews](showcase/README.md)
 
 The 150 classic chart screenshots use [@bitzzzdev’s public GitHub activity](https://github.com/bitzzzdev) from December 14, 2025 through December 13, 2026. The [snapshot](bitzzzdev.json) contains 1,065 contributions across repositories, including activity beyond commits.
 
@@ -25,6 +25,8 @@ Run `npm ci`, `npx playwright install chromium`, then `npm run dev`. In another 
 
 Playwright fixes the clock at the snapshot date, supplies the stored counts through a mocked activity response, checks totals, and labels each chart with its source and preset. The custom color picker accepts arbitrary hex values outside this preset gallery.
 
-Run `SHOWCASE=1 npm run examples` for the 17 dark previews. The regular command captures all 558 style, preset color and range combinations. Set CAPTURE_STYLES to a comma-separated list to limit it to selected styles.
+Run `SHOWCASE=1 npm run examples` for the 33 dark previews. The regular command captures all 558 style, preset color and range combinations. Set CAPTURE_STYLES to a comma-separated list to limit it to selected styles.
 
-With FFmpeg installed, run `GIFS=1 npm run examples` to rebuild the animated gallery. Playwright samples CSS animations at 36 points per loop. The three-second GIFs synchronize motion cycles for clean loops, so playback speed can differ from the live graph.
+With FFmpeg installed, run `GIFS=1 npm run examples` to rebuild the animated gallery. Playwright samples CSS animations at 48 points per loop. The four-second GIFs synchronize motion cycles for clean loops, so playback speed can differ from the live graph.
+
+The animated and static galleries include 16 HD and Pixelated pairs plus Wave. Use `VARIANT=Pixelated GIFS=1 npm run examples` to regenerate only the pixel sprites or `VARIANT=HD GIFS=1 npm run examples` for HD and Wave.
