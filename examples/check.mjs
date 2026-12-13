@@ -155,6 +155,54 @@ try {
     assert.ok((await tracks()).includes(effect));
   await picker.selectOption("Wind");
   assert.ok((await tracks()).includes("dg-blow"));
+  const dropdown = (name) => p.getByRole("combobox", { name, exact: true });
+  const action = dropdown("Animation mode");
+  await action.selectOption("Single");
+  await dropdown("Animation").selectOption("Serpent");
+  await dropdown("Category").selectOption("General");
+  assert.equal(await picker.locator("option").count(), 8);
+  assert.equal(await dropdown("Animation").locator("option").count(), 24);
+  await picker.selectOption("Line");
+  assert.ok((await tracks()).includes("dg-eat-chart"));
+  await dropdown("Category").selectOption("All");
+  for (const art of ["HD", "Pixelated"]) {
+    await variant.selectOption(art);
+    for (const style of allStyles) {
+      await picker.selectOption(style);
+      await p.locator(".devgraph").waitFor();
+      await p.evaluate(
+        async ({ style, allStyles }) => {
+          const graph = document.querySelector(".devgraph");
+          const menu = graph.querySelector('[aria-label="Animation"]');
+          const tracks = new Set();
+          for (const effect of allStyles) {
+            menu.value = effect;
+            menu.dispatchEvent(new Event("change", { bubbles: true }));
+            await Promise.resolve();
+            if (
+              graph.dataset.effect !== effect ||
+              graph.dataset.style !== style
+            )
+              throw Error(style + " / " + effect);
+            const target = graph.querySelector(
+              ".dg-active .dg-total i,.dg-gridline,.dg-day,.dg-slice",
+            );
+            if (!target) throw Error("Missing target " + style);
+            if (style !== effect || graph.querySelector(".elements"))
+              tracks.add(getComputedStyle(target).animationName);
+          }
+          if (tracks.has("none") || tracks.size < 23)
+            throw Error(style + " " + [...tracks]);
+        },
+        { style, allStyles },
+      );
+    }
+  }
+  await action.selectOption("Off");
+  assert.equal((await tracks()).length, 0);
+  await action.selectOption("Single");
+  await picker.selectOption("Wind");
+  await dropdown("Animation").selectOption("Wind");
   await p.getByText("Visible graph parts").click();
   const hide = async (name) =>
     p.getByRole("checkbox", { name, exact: true }).uncheck();
@@ -164,6 +212,10 @@ try {
     labels: ".dg-date",
     baseline: ".dg-line",
     particles: ".dg-motes",
+    categoryPicker: '[aria-label="Category"]',
+    stylePicker: '[aria-label="Graph style"]',
+    animationPicker: '[aria-label="Animation"]',
+    animationModePicker: '[aria-label="Animation mode"]',
     variantPicker: '[aria-label="Art variant"]',
     picker: ".dg-picker",
     plot: ".elements",
