@@ -18,6 +18,7 @@ export const styles = [
 export type Style = (typeof styles)[number];
 export const parts = [
   "picker",
+  "variantPicker",
   "plot",
   "grid",
   "line",
@@ -38,7 +39,10 @@ export const parts = [
 ] as const;
 export type Part = (typeof parts)[number];
 export type Visibility = Partial<Record<Part, boolean>>;
+export type Variant = "HD" | "Pixelated";
 export type Options = {
+  variant?: Variant;
+  onVariantChange?: (variant: Variant) => void;
   data: Point[];
   style?: Style;
   allowedStyles?: readonly Style[];
@@ -63,9 +67,17 @@ export default function DevGraph({
   style = "Area",
   onStyleChange,
   allowedStyles = styles,
+  variant = "HD",
+  onVariantChange,
   visible = {},
   ...props
 }: Options) {
+  const [mode, setMode] = useState(variant);
+  const [lastMode, setLastMode] = useState(variant);
+  if (lastMode !== variant) {
+    setLastMode(variant);
+    setMode(variant);
+  }
   const [selection, setSelection] = useState(style);
   const [previous, setPrevious] = useState(style);
   if (previous !== style) {
@@ -83,28 +95,49 @@ export default function DevGraph({
       data-theme={theme}
       data-motion={visible.motion !== false}
       data-style={current}
+      data-variant={current in inks ? mode : undefined}
       data-ui={ui}
       style={{ fontFamily: font + ",monospace" }}
     >
-      {visible.picker !== false && (
-        <select
-          className="dg-picker"
-          aria-label="Graph style"
-          value={current}
-          onChange={(e) => {
-            const next = e.target.value as Style;
-            setSelection(next);
-            onStyleChange?.(next);
-          }}
-        >
-          {allowedStyles.map((s) => (
-            <option key={s}>{s}</option>
-          ))}
-        </select>
-      )}
+      <div className="dg-selects">
+        {current in inks &&
+          visible.picker !== false &&
+          visible.variantPicker !== false && (
+            <select
+              aria-label="Art variant"
+              className="dg-picker"
+              value={mode}
+              onChange={(e) => {
+                const value = e.target.value as Variant;
+                setMode(value);
+                onVariantChange?.(value);
+              }}
+            >
+              <option>HD</option>
+              <option>Pixelated</option>
+            </select>
+          )}
+        {visible.picker !== false && (
+          <select
+            className="dg-picker"
+            aria-label="Graph style"
+            value={current}
+            onChange={(e) => {
+              const next = e.target.value as Style;
+              setSelection(next);
+              onStyleChange?.(next);
+            }}
+          >
+            {allowedStyles.map((s) => (
+              <option key={s}>{s}</option>
+            ))}
+          </select>
+        )}
+      </div>
       {visible.plot !== false && (
         <Plot
-          key={current}
+          key={current + mode}
+          variant={mode}
           {...props}
           style={current}
           visible={visible}
@@ -117,6 +150,7 @@ export default function DevGraph({
 function Plot({
   data,
   visible: v = {},
+  variant,
   hiddenIntervals,
   style = "Area",
   color = "#0ca474",
@@ -141,6 +175,7 @@ function Plot({
       <Elements
         data={data}
         kind={style as ElementStyle}
+        variant={variant}
         color={color}
         format={fmt}
         visible={v}

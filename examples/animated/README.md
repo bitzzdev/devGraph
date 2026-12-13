@@ -1,71 +1,103 @@
 # Animated graphs
 
-Public contributions by @bitzzzdev, December 7–13, 2026. Each loop shows one chart with the same data. [Static previews](../showcase/README.md)
+The same public contributions from @bitzzzdev, December 7 to 13, 2026, shown in both variants. [Static previews](../showcase/README.md)
 
 ## Wave
 
-![Wave contribution graph](Wave.gif)
+![Wave](Wave.gif)
 
 ## Fire
 
-![Fire contribution graph](Fire.gif)
+| HD | Pixelated |
+| --- | --- |
+| ![Fire HD](Fire.gif) | ![Fire Pixelated](pixelated/Fire.gif) |
 
 ## Water
 
-![Water contribution graph](Water.gif)
+| HD | Pixelated |
+| --- | --- |
+| ![Water HD](Water.gif) | ![Water Pixelated](pixelated/Water.gif) |
 
 ## Mist
 
-![Mist contribution graph](Mist.gif)
+| HD | Pixelated |
+| --- | --- |
+| ![Mist HD](Mist.gif) | ![Mist Pixelated](pixelated/Mist.gif) |
 
 ## Flower
 
-![Flower contribution graph](Flower.gif)
+| HD | Pixelated |
+| --- | --- |
+| ![Flower HD](Flower.gif) | ![Flower Pixelated](pixelated/Flower.gif) |
 
 ## Moon
 
-![Moon contribution graph](Moon.gif)
+| HD | Pixelated |
+| --- | --- |
+| ![Moon HD](Moon.gif) | ![Moon Pixelated](pixelated/Moon.gif) |
 
 ## Sun
 
-![Sun contribution graph](Sun.gif)
+| HD | Pixelated |
+| --- | --- |
+| ![Sun HD](Sun.gif) | ![Sun Pixelated](pixelated/Sun.gif) |
 
 ## Thunder
 
-![Thunder contribution graph](Thunder.gif)
+| HD | Pixelated |
+| --- | --- |
+| ![Thunder HD](Thunder.gif) | ![Thunder Pixelated](pixelated/Thunder.gif) |
 
 ## Wind
 
-![Wind contribution graph](Wind.gif)
+| HD | Pixelated |
+| --- | --- |
+| ![Wind HD](Wind.gif) | ![Wind Pixelated](pixelated/Wind.gif) |
 
 ## Kitsune
 
-![Kitsune contribution graph](Kitsune.gif)
+| HD | Pixelated |
+| --- | --- |
+| ![Kitsune HD](Kitsune.gif) | ![Kitsune Pixelated](pixelated/Kitsune.gif) |
 
 ## Koi
 
-![Koi contribution graph](Koi.gif)
+| HD | Pixelated |
+| --- | --- |
+| ![Koi HD](Koi.gif) | ![Koi Pixelated](pixelated/Koi.gif) |
 
 ## Spirit
 
-![Spirit contribution graph](Spirit.gif)
+| HD | Pixelated |
+| --- | --- |
+| ![Spirit HD](Spirit.gif) | ![Spirit Pixelated](pixelated/Spirit.gif) |
 
 ## Sigil
 
-![Sigil contribution graph](Sigil.gif)
+| HD | Pixelated |
+| --- | --- |
+| ![Sigil HD](Sigil.gif) | ![Sigil Pixelated](pixelated/Sigil.gif) |
 
 ## Serpent
 
-![Serpent contribution graph](Serpent.gif)
+| HD | Pixelated |
+| --- | --- |
+| ![Serpent HD](Serpent.gif) | ![Serpent Pixelated](pixelated/Serpent.gif) |
 
 ## Insect
 
-![Insect contribution graph](Insect.gif)
+| HD | Pixelated |
+| --- | --- |
+| ![Insect HD](Insect.gif) | ![Insect Pixelated](pixelated/Insect.gif) |
 
 ## Stone
 
-![Stone contribution graph](Stone.gif)
+| HD | Pixelated |
+| --- | --- |
+| ![Stone HD](Stone.gif) | ![Stone Pixelated](pixelated/Stone.gif) |
 
 ## Sound
 
-![Sound contribution graph](Sound.gif)
+| HD | Pixelated |
+| --- | --- |
+| ![Sound HD](Sound.gif) | ![Sound Pixelated](pixelated/Sound.gif) |

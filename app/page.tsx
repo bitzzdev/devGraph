@@ -74,6 +74,7 @@ const colors = {
 };
 type Repo = { name: string; counts: Record<string, number>; error?: boolean };
 export default function Page() {
+  const [variant, setVariant] = useState<"HD" | "Pixelated">("HD");
   const [visible, showPart] = useState<Visibility>({});
   function choose(name: Style) {
     change(name);
@@ -143,6 +144,7 @@ export default function Page() {
 <DevGraph
   data={data}
   style="${style}"
+  variant="${variant}"
   color="${color}"
   theme="${theme}"
   ui="${ui}"
@@ -269,6 +271,8 @@ export default function Page() {
                 font,
                 visible,
                 onStyleChange: choose,
+                variant,
+                onVariantChange: setVariant,
               }}
             />
           ) : (

@@ -57,12 +57,14 @@ export function Activity({ data }: { data: Point[] }) {
 
 ## Props
 
-The module exports the types `Options`, `Point`, `Style`, `Visibility` and `Part`, plus the `styles` and `parts` arrays.
+The module exports the types `Variant`, `Options`, `Point`, `Style`, `Visibility` and `Part`, plus the `styles` and `parts` arrays.
 
 | Prop | Default | Usage |
 | --- | --- | --- |
 | data | Required | Array of date and value records |
 | style | Area | Initial style, also responds to prop changes |
+| variant | HD | HD or Pixelated for the 16 elemental styles. Switching to a conventional chart hides this control and preserves the choice. |
+| onVariantChange | Unset | Receives the selected variant from the art dropdown. |
 | allowedStyles | All styles | Ordered array of unique style names |
 | onStyleChange | Unset | Receives the selected style name |
 | visible | All enabled | Partial map of part names to booleans |
@@ -78,7 +80,8 @@ Set any of these keys to false inside `visible`. Each option affects only the st
 
 | Key | What it controls |
 | --- | --- |
-| picker | Built-in style dropdown |
+| picker | Show or hide both dropdowns |
+| variantPicker | Show the art dropdown when the picker is enabled and the style supports variants |
 | plot | Entire chart below the picker |
 | series | Main data marks, including elemental artwork |
 | line, fill | Curve or line stroke and area shading |
@@ -108,4 +111,35 @@ For an artwork-only view, hide the text, baseline, hover details and picker.
 - Area, Line, Bars, Dots and Wave plot daily values. Wave draws a smooth curve through the points.
 - Calendar lays out Sunday-first weeks. The playground supplies 365 days.
 - Pie groups values by weekday. Candles show the first, highest, lowest and last daily values in up to seven intervals. A hollow body indicates a decline.
-- Fire, Wind, Mist, Water, Flower, Moon, Sun, Thunder, Serpent, Insect, Stone, Sound, Kitsune, Koi, Spirit and Sigil split the array into up to seven consecutive intervals. For seven days each symbol represents one day. For longer ranges, interval lengths can differ by one day. Size and glow scale with the square root of the interval total divided by the peak total. Zero intervals stay still. Animation never changes the underlying values.
+- Fire, Wind, Mist, Water, Flower, Moon, Sun, Thunder, Serpent, Insect, Stone, Sound, Kitsune, Koi, Spirit and Sigil split the array into up to seven consecutive intervals. For seven days each symbol represents one day. For longer ranges, interval lengths can differ by one day. Size and HD glow scale with the square root of the interval total divided by the peak total. A zero count gets no symbol. Serpent still visits that position. Animation never changes the underlying values.
+
+## Elemental animations
+
+```tsx
+<DevGraph data={data} style="Sun" variant="HD"
+  allowedStyles={["Sun", "Serpent", "Koi", "Sigil"]}
+  visible={{ variantPicker: true, motion: true }} />
+```
+
+Set `variant="Pixelated"` for sprites and block digits. In a client component, pass `onVariantChange={setVariant}` to keep surrounding UI in sync. A new variant prop overrides the previous choice. The graph keeps the same counts in both modes. Set `visible={{ motion: false }}` for a static display.
+
+| Style | Interaction with the counts |
+| --- | --- |
+| Serpent | A segmented snake eats the lines and counts from left to right. The row refills after the tail passes. |
+| Sun | The suns collapse, then a shock wave throws the digits in opposite directions. |
+| Fire | The baseline burns away and digits rise as ash before regenerating. |
+| Wind | Gusts sweep numbers sideways and return them from the opposite edge. |
+| Water | Numbers sink beneath the line and bob back up with bubbles. |
+| Mist | The totals drift apart and blur into fog. |
+| Flower | Each digit shrinks to a bud and opens among petals. |
+| Moon | An eclipse wipes the totals away and reveals them again. |
+| Thunder | Lightning splits each number into offset afterimages. |
+| Insect | Digits flutter upwards with the wings. |
+| Stone | Falling rocks flatten the numbers, which spring back through the debris. |
+| Sound | The digits stretch in alternating beats like an equalizer. |
+| Kitsune | Mirrored copies surround the flipping digits. |
+| Koi | The totals arc into the air and splash back down. |
+| Spirit | The digits float away and reappear from below. |
+| Sigil | The numbers spin into a shrinking portal and unwind. |
+
+[See HD and Pixelated GIFs side by side](../examples/animated/README.md).
