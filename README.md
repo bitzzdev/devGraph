@@ -1,5 +1,9 @@
 # devGraph
 
+[Browse all 150 Playwright screenshots for @bitzzzdev](examples/README.md)
+
+![GitHub contributions for @bitzzzdev](examples/area/30d-emerald.png)
+
 Run npm ci and npm run dev with Node 24 and Git. Open http://localhost:3000.
 
 Copy app/DevGraph.tsx and app/graph.css together. Pass daily UTC records in ascending order, including zero days.
