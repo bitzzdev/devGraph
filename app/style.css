@@ -412,3 +412,36 @@ pre {
     padding: 12px 0;
   }
 }
+.dg-options {
+  margin-top: 16px;
+}
+.dg-options summary {
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--muted);
+}
+.dg-options > div {
+  margin-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.dg-options label {
+  font-size: 12px;
+  padding: 6px 9px;
+}
+.dg-options input {
+  position: static;
+  width: auto;
+  height: auto;
+  opacity: 1;
+  accent-color: #059669;
+}
+@media (min-width: 851px) {
+  .studio .tiles {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+.studio [hidden] {
+  display: none !important;
+}

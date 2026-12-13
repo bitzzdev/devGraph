@@ -94,8 +94,6 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border-bottom: 1px solid var(--rule);
-  margin-bottom: 10px;
 }
 .stage svg {
   max-height: 130px;
@@ -276,4 +274,266 @@
   50% {
     transform: scale(0.72) rotate(-45deg);
   }
+}
+.devgraph .dg-picker {
+  position: static;
+  opacity: 1;
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  margin: 14px 0 0 auto;
+  padding: 7px 12px;
+  border: 1px solid var(--rule);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+  border-radius: 8px;
+}
+.devgraph[data-ui="Square"] .dg-picker {
+  border-radius: 0;
+}
+.dg-line {
+  height: 2px;
+  background: var(--rule);
+  margin-bottom: 10px;
+}
+.dg-total i {
+  display: inline-block;
+  white-space: pre;
+  font-style: normal;
+}
+.dg-motes {
+  position: relative;
+  height: 0;
+  pointer-events: none;
+}
+.dg-motes i {
+  position: absolute;
+  left: 50%;
+  bottom: 8px;
+  width: 3px;
+  height: 3px;
+  background: currentColor;
+  opacity: 0;
+}
+.dg-active {
+  --cycle: 5s;
+  --effect: dg-tide;
+}
+[data-style="Fire"] .dg-active {
+  --effect: dg-burn;
+}
+[data-style="Wind"] .dg-active {
+  --effect: dg-blow;
+}
+:is([data-style="Stone"], [data-style="Thunder"], [data-style="Sound"])
+  .dg-active {
+  --effect: dg-impact;
+}
+:is([data-style="Mist"], [data-style="Spirit"], [data-style="Moon"])
+  .dg-active {
+  --effect: dg-fade;
+}
+.dg-active :is(.dg-total i, .dg-line, .dg-date) {
+  animation: var(--effect) var(--cycle) ease-in-out infinite;
+  animation-delay: calc(var(--phase) + var(--digit, 0) * 0.09s);
+}
+.dg-active .dg-date {
+  animation-delay: calc(var(--phase) + 0.24s);
+}
+.dg-active .dg-line {
+  animation-delay: calc(var(--phase) - 0.23s);
+}
+[data-style="Fire"] .dg-active .dg-line {
+  animation-name: dg-fuse;
+  background: linear-gradient(to right, var(--rule), currentColor, var(--rule));
+}
+.dg-active .dg-motes i {
+  animation: dg-ash var(--cycle) linear infinite;
+  animation-delay: calc(var(--phase) + var(--lag));
+}
+[data-style="Wind"] .dg-active .dg-motes i {
+  width: 16px;
+  height: 1px;
+  animation-name: dg-streak;
+}
+@keyframes dg-burn {
+  0%,
+  30%,
+  85%,
+  100% {
+    color: inherit;
+    opacity: 1;
+    filter: none;
+    transform: none;
+    clip-path: inset(0);
+  }
+  41% {
+    color: var(--ink-effect);
+    text-shadow: 0 -3px 6px currentColor;
+    clip-path: inset(0);
+  }
+  54% {
+    color: #978780;
+    filter: blur(1px);
+    opacity: 0.65;
+    transform: translateY(-5px);
+    clip-path: inset(0 0 65%);
+  }
+  61%,
+  68% {
+    opacity: 0;
+    clip-path: inset(0 0 100%);
+    transform: translateY(-10px);
+  }
+  69% {
+    opacity: 0;
+    clip-path: inset(100% 0 0);
+    transform: translateY(3px);
+  }
+  76% {
+    color: var(--ink-effect);
+    opacity: 1;
+  }
+}
+@keyframes dg-fuse {
+  0%,
+  29%,
+  86%,
+  100% {
+    clip-path: inset(0);
+  }
+  37% {
+    box-shadow: 0 0 7px currentColor;
+  }
+  56%,
+  66% {
+    clip-path: inset(0 0 0 100%);
+  }
+  67% {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+@keyframes dg-ash {
+  0%,
+  37%,
+  77%,
+  100% {
+    opacity: 0;
+  }
+  42% {
+    opacity: 1;
+    transform: none;
+    box-shadow: 0 0 5px currentColor;
+  }
+  62% {
+    opacity: 0.8;
+    background: #998e89;
+  }
+  77% {
+    transform: translate(var(--dx), var(--dy)) rotate(300deg);
+  }
+}
+@keyframes dg-streak {
+  0%,
+  32%,
+  61%,
+  100% {
+    opacity: 0;
+  }
+  35% {
+    transform: translateX(-44px);
+    opacity: 0.9;
+  }
+  61% {
+    transform: translate(54px, var(--dy));
+  }
+}
+@keyframes dg-blow {
+  0%,
+  28%,
+  84%,
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+  37% {
+    transform: translateX(-6px) skew(-15deg);
+    color: var(--ink-effect);
+  }
+  56% {
+    transform: translate(52px, -16px) rotate(14deg);
+    opacity: 0;
+  }
+  57%,
+  65% {
+    transform: translate(-46px, 4px);
+    opacity: 0;
+  }
+}
+@keyframes dg-tide {
+  38%,
+  70% {
+    transform: none;
+  }
+  53% {
+    transform: translateY(-6px);
+    color: var(--ink-effect);
+    filter: drop-shadow(0 2px 3px currentColor);
+  }
+}
+@keyframes dg-impact {
+  39%,
+  62% {
+    transform: none;
+  }
+  44%,
+  52% {
+    transform: translateY(2px) scale(1.1);
+    color: var(--ink-effect);
+  }
+  48% {
+    transform: translateY(-5px);
+  }
+}
+@keyframes dg-fade {
+  50% {
+    opacity: 0.35;
+    filter: blur(1px);
+    transform: translateY(-4px);
+  }
+}
+.dg-coil {
+  animation: dg-slither 3s ease-in-out infinite;
+}
+.dg-wing {
+  animation: dg-flap 1s ease-in-out infinite;
+}
+.dg-stone {
+  animation: dg-impact 5s ease-in-out infinite;
+  transform-origin: center;
+}
+.dg-beat {
+  animation: dg-pulse 1s ease-in-out infinite;
+  transform-origin: center;
+}
+@keyframes dg-slither {
+  50% {
+    transform: translateX(6px) skewX(-8deg);
+  }
+}
+@keyframes dg-flap {
+  50% {
+    transform: scaleX(0.38);
+  }
+}
+@keyframes dg-pulse {
+  50% {
+    transform: scaleY(0.24);
+  }
+}
+.devgraph[data-motion="false"] * {
+  animation: none !important;
 }
