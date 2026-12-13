@@ -19,10 +19,15 @@ const names = [
   "graph.css",
   "PaperMono-Variable.woff2",
   "PaperMono-OFL.txt",
+  "DPPL-1.0.txt",
 ];
 const pending = [];
 for (const name of names) {
-  const bytes = await readFile(join(source, name));
+  const bytes = await readFile(
+    name === "DPPL-1.0.txt"
+      ? join(source, source === bundled ? "." : "..", "LICENSE")
+      : join(source, name),
+  );
   const path = resolve(target, name);
   if (!existsSync(path)) pending.push({ path, bytes });
   else if (!bytes.equals(await readFile(path)))

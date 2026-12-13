@@ -1,6 +1,6 @@
 import Sprite, { PixelDigit } from "./Sprites";
 import { useId, type CSSProperties } from "react";
-import type { Point, Visibility, Variant } from "./DevGraph";
+import type { Point, Visibility, Variant, Style } from "./DevGraph";
 export const inks = {
   Serpent: "#22bb76",
   Insect: "#b379fa",
@@ -397,7 +397,7 @@ function Emblem({ kind }: { kind: ElementStyle }) {
       );
   }
 }
-function SolarBurst({
+export function SolarBurst({
   pixel,
   particles,
 }: {
@@ -469,6 +469,7 @@ const raysForDust = Array.from({ length: 12 }, (_, i) => i);
 export default function Elements({
   data,
   kind,
+  art,
   color,
   format,
   visible: v = {},
@@ -479,7 +480,8 @@ export default function Elements({
   variant?: Variant;
   visible?: Visibility;
   hiddenIntervals?: readonly number[];
-  kind: ElementStyle;
+  kind: Style;
+  art: ElementStyle;
   color: string;
   format: (date: string) => string;
 }) {
@@ -552,7 +554,7 @@ export default function Elements({
                       }}
                     >
                       {pixel ? (
-                        <Sprite kind={kind} />
+                        <Sprite kind={art} />
                       ) : (
                         <>
                           <defs>
@@ -570,7 +572,7 @@ export default function Elements({
                               <stop offset="1" stopColor="var(--bright)" />
                             </linearGradient>
                           </defs>
-                          <Emblem kind={kind} />
+                          <Emblem kind={art} />
                         </>
                       )}
                     </svg>
@@ -650,31 +652,35 @@ export default function Elements({
         {scene &&
           kind !== "Sun" &&
           kind !== "Serpent" &&
-          v.particles !== false && <Passage kind={kind} pixel={pixel} />}
+          ["Wind", "Water", "Koi", "Insect"].includes(kind) &&
+          v.particles !== false && (
+            <Passage kind={kind as ElementStyle} pixel={pixel} />
+          )}
         {kind === "Serpent" &&
           shown.length > 0 &&
           v.artwork !== false &&
           v.series !== false &&
           (v.numbers !== false || v.baseline !== false) && (
-            <aside
-              aria-hidden
-              className="dg-hunt"
-              style={{
-                top:
-                  v.baseline === false ? 153 : v.numbers === false ? 143 : 165,
-              }}
-            >
-              <div>
-                {Array.from({ length: 12 }, (_, j) => (
-                  <i key={j} style={{ "--segment": j } as CSSProperties} />
-                ))}
-                <b>
-                  <i />
-                </b>
-              </div>
-            </aside>
+            <Hunt
+              top={v.baseline === false ? 153 : v.numbers === false ? 143 : 165}
+            />
           )}
       </div>
     </div>
+  );
+}
+
+export function Hunt({ top }: { top: number | string }) {
+  return (
+    <aside aria-hidden className="dg-hunt" style={{ top }}>
+      <div>
+        {Array.from({ length: 12 }, (_, j) => (
+          <i key={j} style={{ "--segment": j } as CSSProperties} />
+        ))}
+        <b>
+          <i />
+        </b>
+      </div>
+    </aside>
   );
 }

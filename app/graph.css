@@ -322,52 +322,52 @@
 .dg-active {
   --cycle: 5s;
 }
-[data-style="Fire"] .dg-active {
+[data-effect="Fire"] {
   --effect: dg-burn;
 }
-[data-style="Wind"] .dg-active {
+[data-effect="Wind"] {
   --effect: dg-blow;
 }
-[data-style="Serpent"] .dg-active {
+[data-effect="Serpent"] {
   --effect: dg-devour;
 }
-[data-style="Sun"] .dg-active {
+[data-effect="Sun"] {
   --effect: dg-nova;
 }
-[data-style="Water"] .dg-active {
+[data-effect="Water"] {
   --effect: dg-submerge;
 }
-[data-style="Insect"] .dg-active {
+[data-effect="Insect"] {
   --effect: dg-flutter;
 }
-[data-style="Stone"] .dg-active {
+[data-effect="Stone"] {
   --effect: dg-crush;
 }
-[data-style="Sound"] .dg-active {
+[data-effect="Sound"] {
   --effect: dg-equalize;
 }
-[data-style="Kitsune"] .dg-active {
+[data-effect="Kitsune"] {
   --effect: dg-illusion;
 }
-[data-style="Koi"] .dg-active {
+[data-effect="Koi"] {
   --effect: dg-leap;
 }
-[data-style="Spirit"] .dg-active {
+[data-effect="Spirit"] {
   --effect: dg-ascend;
 }
-[data-style="Sigil"] .dg-active {
+[data-effect="Sigil"] {
   --effect: dg-portal;
 }
-[data-style="Mist"] .dg-active {
+[data-effect="Mist"] {
   --effect: dg-evaporate;
 }
-[data-style="Flower"] .dg-active {
+[data-effect="Flower"] {
   --effect: dg-blossom;
 }
-[data-style="Moon"] .dg-active {
+[data-effect="Moon"] {
   --effect: dg-eclipse;
 }
-[data-style="Thunder"] .dg-active {
+[data-effect="Thunder"] {
   --effect: dg-surge;
 }
 .dg-active :is(.dg-total i, .dg-line, .dg-date) {
@@ -380,7 +380,7 @@
 .dg-active .dg-line {
   animation-delay: calc(var(--phase) - 0.23s);
 }
-[data-style="Fire"] .dg-active .dg-line {
+[data-effect="Fire"] .dg-active .dg-line {
   animation-name: dg-fuse;
   background: linear-gradient(to right, var(--rule), currentColor, var(--rule));
 }
@@ -388,7 +388,7 @@
   animation: var(--dust, dg-ash) var(--cycle) linear infinite;
   animation-delay: calc(var(--phase) + var(--lag));
 }
-[data-style="Wind"] .dg-active .dg-motes i {
+[data-effect="Wind"] .dg-active .dg-motes i {
   width: 16px;
   height: 1px;
   animation-name: dg-streak;
@@ -584,6 +584,9 @@
   grid-template-columns: 100%;
   overflow-x: auto;
   overflow-y: hidden;
+}
+.dg-scroll,
+.dg-overlay {
   --gleam: color-mix(in srgb, currentColor 23%, white);
   --bright: color-mix(in srgb, currentColor 67%, white);
   --shade: color-mix(in srgb, currentColor 64%, #100721);
@@ -615,7 +618,7 @@
   aspect-ratio: 1;
 }
 [data-variant="Pixelated"] .stage svg {
-  animation: dg-hop 1.8s steps(4) infinite alternate;
+  animation-timing-function: steps(8);
 }
 [data-variant="Pixelated"] .dg-total i,
 [data-variant="Pixelated"] .dg-line,
@@ -635,11 +638,7 @@
   font-weight: 800;
   text-shadow: 2px 2px var(--rule);
 }
-@keyframes dg-hop {
-  to {
-    transform: translateY(-7px);
-  }
-}
+
 /* The moving head and each interval share a six-second clock. */
 .dg-hunt {
   position: absolute;
@@ -707,10 +706,10 @@
 [data-variant="Pixelated"] .dg-hunt > div {
   animation-timing-function: steps(56);
 }
-[data-style="Serpent"] .dg-active :is(.dg-total i, .dg-date, .dg-line) {
+[data-effect="Serpent"] .dg-active :is(.dg-total i, .dg-date, .dg-line) {
   animation: dg-devour 6s linear var(--bite) infinite;
 }
-[data-style="Serpent"] .dg-active .dg-date {
+[data-effect="Serpent"] .dg-active .dg-date {
   animation-name: dg-dodge;
 }
 /* Normalized position of the head. All eaten slots refill together. */
@@ -719,7 +718,7 @@
   inherits: true;
   initial-value: 0;
 }
-[data-style="Serpent"] .elements {
+[data-effect="Serpent"] .elements {
   animation: dg-clock 6s linear infinite;
 }
 @keyframes dg-clock {
@@ -727,7 +726,7 @@
     --dg-clock: 1;
   }
 }
-[data-style="Serpent"] .dg-active {
+[data-effect="Serpent"] .dg-active {
   --remaining: clamp(
     0,
     max(
@@ -737,10 +736,10 @@
     1
   );
 }
-[data-style="Serpent"] .dg-active .dg-total {
+[data-effect="Serpent"] .dg-active .dg-total {
   transform: scale(var(--remaining));
 }
-[data-style="Serpent"] .dg-active .dg-line {
+[data-effect="Serpent"] .dg-active .dg-line {
   animation: none;
   clip-path: inset(0 0 0 calc(100% - var(--remaining) * 100%));
 }
@@ -811,26 +810,26 @@
   }
 }
 /* Each slot is one column plus its four-pixel gutter from its neighbor. */
-[data-style="Sun"] .dg-active {
+[data-effect="Sun"] .dg-active {
   --cycle: 6s;
   --gather: calc(var(--center) * (100% + 4px));
   --dust: dg-rays;
 }
-[data-style="Sun"]
+[data-effect="Sun"]
   .dg-active
   :is(.stage, .dg-total, .dg-line, .dg-date, .dg-total i, .dg-motes i) {
   animation-delay: 0s;
 }
-[data-style="Sun"] .dg-active .stage {
+[data-effect="Sun"] .dg-active .stage {
   animation: dg-gather 6s infinite;
 }
-[data-style="Sun"] .dg-active .dg-total {
+[data-effect="Sun"] .dg-active .dg-total {
   animation: dg-gravity 6s infinite;
 }
-[data-style="Sun"] .dg-active .dg-line {
+[data-effect="Sun"] .dg-active .dg-line {
   animation-name: dg-lattice;
 }
-[data-style="Sun"] .dg-active .dg-date {
+[data-effect="Sun"] .dg-active .dg-date {
   animation-name: dg-aftershock;
 }
 .dg-solar {
@@ -1264,7 +1263,7 @@
     text-shadow: -4px 3px var(--ink-effect);
   }
 }
-[data-style="Stone"] .dg-active .stage svg {
+[data-effect="Stone"] .dg-active .stage svg {
   animation: dg-drop 5s ease-in-out var(--phase) infinite;
 }
 @keyframes dg-drop {
@@ -1280,13 +1279,13 @@
     transform: translateY(50px);
   }
 }
-[data-style="Sound"] .dg-total i {
+[data-effect="Sound"] .dg-total i {
   transform-origin: bottom;
 }
-[data-style="Water"] .dg-active {
+[data-effect="Water"] .dg-active {
   --dust: dg-bubble;
 }
-[data-style="Water"] .dg-motes i {
+[data-effect="Water"] .dg-motes i {
   border: 1px solid currentColor;
   width: 6px;
   height: 6px;
@@ -1305,10 +1304,10 @@
     transform: translate(var(--dx), var(--dy)) scale(1.5);
   }
 }
-:is([data-style="Flower"], [data-style="Insect"]) .dg-active {
+:is([data-effect="Flower"], [data-effect="Insect"]) .dg-active {
   --dust: dg-petal;
 }
-:is([data-style="Flower"], [data-style="Insect"]) .dg-motes i {
+:is([data-effect="Flower"], [data-effect="Insect"]) .dg-motes i {
   width: 6px;
   height: 9px;
   border-radius: 100% 5%;
@@ -1326,7 +1325,7 @@
     opacity: 0;
   }
 }
-[data-style="Stone"] .dg-active {
+[data-effect="Stone"] .dg-active {
   --dust: dg-debris;
 }
 @keyframes dg-debris {
@@ -1342,10 +1341,10 @@
     opacity: 0;
   }
 }
-[data-style="Thunder"] .dg-active {
+[data-effect="Thunder"] .dg-active {
   --dust: dg-spark;
 }
-[data-style="Thunder"] .dg-motes i {
+[data-effect="Thunder"] .dg-motes i {
   width: 1px;
   height: 17px;
 }
@@ -1396,12 +1395,12 @@
   animation-timing-function: steps(8);
 }
 :is(
-    [data-style="Koi"],
-    [data-style="Sigil"],
-    [data-style="Insect"],
-    [data-style="Flower"],
-    [data-style="Kitsune"],
-    [data-style="Spirit"]
+    [data-effect="Koi"],
+    [data-effect="Sigil"],
+    [data-effect="Insect"],
+    [data-effect="Flower"],
+    [data-effect="Kitsune"],
+    [data-effect="Spirit"]
   )
   .dg-active
   .dg-date {
@@ -1417,7 +1416,7 @@
     color: var(--ink-effect);
   }
 }
-[data-style="Koi"] .dg-active .dg-line {
+[data-effect="Koi"] .dg-active .dg-line {
   animation-name: dg-splash;
 }
 @keyframes dg-splash {
@@ -1432,25 +1431,25 @@
     transform: scaleY(3) translateY(2px);
   }
 }
-[data-style="Insect"][data-variant="Pixelated"] .stage svg {
+[data-effect="Insect"][data-variant="Pixelated"] .stage svg {
   animation: dg-flap 0.95s steps(4) infinite;
 }
-[data-style="Sound"][data-variant="Pixelated"] .stage svg {
+[data-effect="Sound"][data-variant="Pixelated"] .stage svg {
   animation: dg-pulse 0.9s steps(6) infinite;
 }
-[data-style="Fire"][data-variant="Pixelated"] .stage svg {
+[data-effect="Fire"][data-variant="Pixelated"] .stage svg {
   animation: flicker 0.5s steps(3) infinite alternate;
 }
-[data-style="Thunder"][data-variant="Pixelated"] .stage svg {
+[data-effect="Thunder"][data-variant="Pixelated"] .stage svg {
   animation: flash 2.2s steps(4) infinite;
 }
-[data-style="Koi"][data-variant="Pixelated"] .stage svg {
+[data-effect="Koi"][data-variant="Pixelated"] .stage svg {
   animation: koi-rock 3s steps(6) infinite;
 }
-[data-style="Kitsune"][data-variant="Pixelated"] .stage svg {
+[data-effect="Kitsune"][data-variant="Pixelated"] .stage svg {
   animation: fox-tilt 3s steps(5) infinite;
 }
-[data-style="Sigil"][data-variant="Pixelated"] .stage svg {
+[data-effect="Sigil"][data-variant="Pixelated"] .stage svg {
   animation: dg-pixel-seal 4s steps(8) infinite;
 }
 @keyframes dg-pixel-seal {
@@ -1458,13 +1457,13 @@
     transform: scale(0.75) rotate(45deg);
   }
 }
-[data-style="Wind"][data-variant="Pixelated"] .stage svg {
+[data-effect="Wind"][data-variant="Pixelated"] .stage svg {
   animation: mist 1.2s steps(3) infinite alternate;
 }
-[data-style="Spirit"][data-variant="Pixelated"] .stage svg {
+[data-effect="Spirit"][data-variant="Pixelated"] .stage svg {
   animation: spirit-float 3s steps(6) infinite;
 }
-[data-style="Serpent"][data-variant="Pixelated"] .stage svg {
+[data-effect="Serpent"][data-variant="Pixelated"] .stage svg {
   animation: dg-slither 2s steps(6) infinite;
 }
 .devgraph[data-variant="Pixelated"] .calendar i {
@@ -1589,14 +1588,14 @@
     opacity: 0;
   }
 }
-[data-style="Fire"] .dg-pass {
+[data-effect="Fire"] .dg-pass {
   top: 170px;
 }
-[data-style="Fire"] .dg-pass svg {
+[data-effect="Fire"] .dg-pass svg {
   transform: scale(0.8, 1.35) skew(-17deg);
 }
-[data-style="Fire"] .dg-pass:before,
-[data-style="Wind"] .dg-pass:before {
+[data-effect="Fire"] .dg-pass:before,
+[data-effect="Wind"] .dg-pass:before {
   content: "";
   position: absolute;
   width: 120px;
@@ -1604,23 +1603,23 @@
   height: 3px;
   background: linear-gradient(90deg, transparent, currentColor, var(--gleam));
 }
-[data-style="Wind"] .dg-pass {
+[data-effect="Wind"] .dg-pass {
   top: 180px;
 }
-[data-style="Wind"] .dg-pass:before {
+[data-effect="Wind"] .dg-pass:before {
   box-shadow:
     0 11px currentColor,
     0 -12px currentColor;
   opacity: 0.45;
   transform: skewX(-50deg);
 }
-[data-style="Water"] .dg-pass svg {
+[data-effect="Water"] .dg-pass svg {
   width: 82px;
   left: -41px;
   top: -35px;
   transform: scaleX(1.35);
 }
-[data-style="Koi"] .dg-pass svg {
+[data-effect="Koi"] .dg-pass svg {
   animation: dg-skip 1.25s infinite;
 }
 @keyframes dg-skip {
@@ -1632,30 +1631,30 @@
     transform: translateY(-45px) rotate(65deg);
   }
 }
-[data-style="Moon"] .dg-pass {
+[data-effect="Moon"] .dg-pass {
   top: 174px;
 }
-[data-style="Moon"] .dg-pass svg {
+[data-effect="Moon"] .dg-pass svg {
   border-radius: 50%;
   background: var(--surface);
   box-shadow: inset 3px 0 currentColor;
   width: 55px;
 }
-[data-style="Mist"] .dg-pass svg {
+[data-effect="Mist"] .dg-pass svg {
   width: 120px;
   left: -60px;
   opacity: 0.68;
   filter: blur(3px);
 }
-[data-style="Thunder"] .dg-pass svg {
+[data-effect="Thunder"] .dg-pass svg {
   width: 65px;
   top: -57px;
   transform: scaleY(1.75);
 }
-[data-style="Sound"] .dg-pass svg {
+[data-effect="Sound"] .dg-pass svg {
   width: 56px;
 }
-[data-style="Spirit"] .dg-pass svg {
+[data-effect="Spirit"] .dg-pass svg {
   animation: dg-hover 2.5s infinite;
 }
 @keyframes dg-hover {
@@ -1663,12 +1662,12 @@
     transform: translateY(-48px);
   }
 }
-[data-style="Sigil"] .dg-pass svg {
+[data-effect="Sigil"] .dg-pass svg {
   width: 72px;
   left: -36px;
   top: -15px;
 }
-[data-style="Kitsune"] .dg-pass svg {
+[data-effect="Kitsune"] .dg-pass svg {
   animation: dg-mirror 1s infinite;
 }
 @keyframes dg-mirror {
@@ -1676,7 +1675,7 @@
     transform: rotateY(180deg);
   }
 }
-[data-style="Stone"] .dg-pass svg {
+[data-effect="Stone"] .dg-pass svg {
   width: 22px;
   animation: dg-roll 1s linear infinite;
 }
@@ -1685,19 +1684,19 @@
     transform: rotate(360deg);
   }
 }
-[data-style="Insect"] .dg-pass svg {
+[data-effect="Insect"] .dg-pass svg {
   animation: dg-hover 1s infinite;
 }
-[data-style="Flower"] .dg-pass svg {
+[data-effect="Flower"] .dg-pass svg {
   animation: dg-roll 3s linear infinite;
 }
 :is(
-    [data-style="Thunder"],
-    [data-style="Wind"],
-    [data-style="Moon"],
-    [data-style="Sound"],
-    [data-style="Spirit"],
-    [data-style="Sigil"]
+    [data-effect="Thunder"],
+    [data-effect="Wind"],
+    [data-effect="Moon"],
+    [data-effect="Sound"],
+    [data-effect="Spirit"],
+    [data-effect="Sigil"]
   )
   .dg-active
   .stage {
@@ -1715,16 +1714,16 @@
     transform: translateY(-6px) scale(1.06);
   }
 }
-[data-style="Sun"] [data-artwork="false"] .dg-total {
+[data-effect="Sun"] [data-artwork="false"] .dg-total {
   animation: none;
 }
-[data-style="Sun"] [data-artwork="false"] .dg-line {
+[data-effect="Sun"] [data-artwork="false"] .dg-line {
   animation: none;
 }
-[data-style="Sun"] [data-artwork="false"] .dg-total i {
+[data-effect="Sun"] [data-artwork="false"] .dg-total i {
   animation-name: dg-impact;
 }
-[data-style="Thunder"] .dg-pass:before {
+[data-effect="Thunder"] .dg-pass:before {
   content: "";
   position: absolute;
   height: 115px;
@@ -1734,8 +1733,8 @@
   clip-path: polygon(50% 0, 19% 48%, 54% 44%, 0 100%, 76% 35%, 39% 40%);
   animation: flash 0.8s infinite;
 }
-[data-style="Sound"] .dg-pass:before,
-[data-style="Sound"] .dg-pass:after {
+[data-effect="Sound"] .dg-pass:before,
+[data-effect="Sound"] .dg-pass:after {
   content: "";
   position: absolute;
   inset: -20px;
@@ -1743,7 +1742,7 @@
   border-radius: 50%;
   animation: dg-beacon 1s linear infinite;
 }
-[data-style="Sound"] .dg-pass:after {
+[data-effect="Sound"] .dg-pass:after {
   animation-delay: -0.5s;
 }
 @keyframes dg-beacon {
@@ -1765,4 +1764,425 @@
   .dg-pass:after {
     animation: none !important;
   }
+}
+
+.dg-field {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  margin-top: 12px;
+}
+.dg-field span {
+  display: block;
+  font-size: 11px;
+  line-height: 18px;
+  color: var(--ink);
+  opacity: 0.75;
+}
+.dg-selects[data-layout="stretch"] .dg-field {
+  flex: 1 1 135px;
+}
+.devgraph .dg-field .dg-picker {
+  width: 100%;
+  margin: 3px 0 0;
+  box-sizing: border-box;
+  font-size: 13px;
+  padding: 8px;
+}
+.devgraph[data-adapted="true"] .stage svg * {
+  animation: none !important;
+}
+.devgraph[data-adapted="true"] :is(.dg-runner, .ripple) {
+  display: none;
+}
+.devgraph[data-adapted="true"]
+  :is(
+    .dg-day,
+    .dg-point,
+    .dg-candle,
+    .dg-bar,
+    .dg-slice,
+    .pie > div > div,
+    .axis > *,
+    .dg-cartesian > path,
+    .dg-gridline
+  ) {
+  --launch: 32px;
+  --rise: -36px;
+  --arc: 16px;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: var(--effect) 5s ease-in-out infinite;
+}
+.devgraph[data-adapted="true"][data-variant="Pixelated"]
+  :is(.calendar, .pie, .dg-cartesian, .axis)
+  * {
+  animation-timing-function: steps(10);
+}
+.devgraph[data-effect="Sun"][data-adapted="true"]
+  :is(.calendar, .pie, .dg-cartesian, .axis)
+  * {
+  animation-delay: 0s !important;
+}
+.devgraph .elements .dg-active .stage svg {
+  transform-origin: 50% 72%;
+}
+[data-effect="Area"] {
+  --effect: dg-chart-area;
+}
+@keyframes dg-chart-area {
+  45% {
+    clip-path: inset(90% 0 0);
+  }
+  75% {
+    clip-path: inset(0);
+  }
+}
+[data-effect="Bars"] {
+  --effect: dg-chart-bars;
+}
+@keyframes dg-chart-bars {
+  45% {
+    transform: scaleY(0.12) translateY(60%);
+  }
+  64% {
+    transform: scaleY(1.18);
+  }
+}
+[data-effect="Calendar"] {
+  --effect: dg-chart-calendar;
+}
+@keyframes dg-chart-calendar {
+  40% {
+    transform: perspective(200px) rotateX(90deg);
+  }
+  65% {
+    transform: perspective(200px) rotateX(360deg);
+  }
+}
+[data-effect="Candles"] {
+  --effect: dg-chart-candles;
+}
+@keyframes dg-chart-candles {
+  35% {
+    transform: scale(0.14, 1.55);
+  }
+  55% {
+    transform: scale(1.3, 0.45);
+  }
+}
+[data-effect="Dots"] {
+  --effect: dg-chart-dots;
+}
+@keyframes dg-chart-dots {
+  42% {
+    transform: scale(0.15);
+    opacity: 0.25;
+  }
+  52% {
+    transform: scale(1.4);
+  }
+}
+[data-effect="Line"] {
+  --effect: dg-chart-line;
+}
+@keyframes dg-chart-line {
+  40% {
+    clip-path: inset(0 0 0 100%);
+  }
+  41% {
+    clip-path: inset(0 100% 0 0);
+  }
+  75% {
+    clip-path: inset(0);
+  }
+}
+[data-effect="Pie"] {
+  --effect: dg-chart-pie;
+}
+@keyframes dg-chart-pie {
+  40% {
+    transform: rotate(-100deg) translateX(15%) scale(0.65);
+  }
+  75% {
+    transform: rotate(360deg);
+  }
+}
+[data-effect="Wave"] {
+  --effect: dg-chart-wave;
+}
+@keyframes dg-chart-wave {
+  25% {
+    transform: translateY(-15px) rotate(8deg);
+  }
+  75% {
+    transform: translateY(13px) rotate(-8deg);
+  }
+}
+
+.devgraph[data-adapted="true"] .dg-active .stage svg {
+  animation: var(--effect) 5s infinite;
+  animation-delay: var(--phase) !important;
+}
+.devgraph[data-effect="Fire"] .dg-active .stage svg {
+  animation: dg-art-fire 5s ease-in-out infinite;
+  animation-delay: var(--phase) !important;
+}
+@keyframes dg-art-fire {
+  30% {
+    transform: scale(0.83, 1.24) skewX(-7deg);
+  }
+  42% {
+    transform: scale(1.15, 0.74);
+  }
+  51% {
+    transform: scale(0.55, 1.47) translateY(-12%);
+    opacity: 0.22;
+  }
+  65% {
+    transform: scale(0.95, 0.5);
+  }
+}
+.devgraph[data-effect="Water"] .dg-active .stage svg {
+  animation: dg-art-water 5s ease-in-out infinite;
+  animation-delay: var(--phase) !important;
+}
+@keyframes dg-art-water {
+  28% {
+    transform: translate(-12%, 12%) scaleY(0.75);
+  }
+  48% {
+    transform: translate(10%, -20%) rotate(35deg);
+  }
+  65% {
+    transform: translateY(8%) scale(1.22, 0.6);
+  }
+}
+.devgraph[data-effect="Mist"] .dg-active .stage svg {
+  animation: dg-art-mist 5s ease-in-out infinite;
+  animation-delay: var(--phase) !important;
+}
+@keyframes dg-art-mist {
+  30% {
+    opacity: 1;
+  }
+  55% {
+    opacity: 0;
+    transform: translate(-24%, -30%) scale(1.4, 0.45);
+  }
+  56% {
+    opacity: 0;
+    transform: translate(20%, 30%);
+  }
+}
+.devgraph[data-effect="Moon"] .dg-active .stage svg {
+  animation: dg-art-moon 5s ease-in-out infinite;
+  animation-delay: var(--phase) !important;
+}
+@keyframes dg-art-moon {
+  20% {
+    clip-path: inset(0);
+  }
+  50% {
+    clip-path: inset(0 0 0 100%);
+    transform: rotate(-35deg);
+  }
+  51% {
+    clip-path: inset(0 100% 0 0);
+  }
+  80% {
+    clip-path: inset(0);
+  }
+}
+.devgraph[data-effect="Wind"] .dg-active .stage svg {
+  animation: dg-art-wind 5s ease-in-out infinite;
+  animation-delay: var(--phase) !important;
+}
+@keyframes dg-art-wind {
+  42% {
+    transform: translateX(-15%) skew(-14deg);
+  }
+  54% {
+    transform: translateX(90%) skew(42deg);
+    opacity: 0;
+  }
+  55% {
+    transform: translateX(-90%);
+    opacity: 0;
+  }
+}
+.devgraph[data-effect="Flower"] .dg-active .stage svg {
+  animation: dg-art-flower 5s ease-in-out infinite;
+  animation-delay: var(--phase) !important;
+}
+@keyframes dg-art-flower {
+  35% {
+    transform: scale(0.28) rotate(-100deg);
+  }
+  55% {
+    transform: scale(1.22) rotate(45deg);
+  }
+  72% {
+    transform: translateY(10%) rotate(95deg);
+  }
+}
+.devgraph[data-effect="Thunder"] .dg-active .stage svg {
+  animation: dg-art-thunder 5s ease-in-out infinite;
+  animation-delay: var(--phase) !important;
+}
+@keyframes dg-art-thunder {
+  38%,
+  46%,
+  55% {
+    transform: translate(-7%, 6%);
+    opacity: 0.2;
+  }
+  40%,
+  48%,
+  58% {
+    transform: translate(6%, -14%) scale(1.19);
+    opacity: 1;
+  }
+}
+.devgraph[data-effect="Sound"] .dg-active .stage svg {
+  animation: dg-art-sound 5s ease-in-out infinite;
+  animation-delay: var(--phase) !important;
+}
+@keyframes dg-art-sound {
+  30%,
+  50%,
+  70% {
+    transform: scale(1.13, 0.56);
+  }
+  40%,
+  60% {
+    transform: scale(0.8, 1.26);
+  }
+}
+.devgraph[data-effect="Insect"] .dg-active .stage svg {
+  animation: dg-art-insect 5s ease-in-out infinite;
+  animation-delay: var(--phase) !important;
+}
+@keyframes dg-art-insect {
+  30%,
+  42%,
+  54% {
+    transform: translateY(-26%) scaleX(0.23);
+  }
+  36%,
+  48%,
+  60% {
+    transform: translate(15%, -18%) scaleX(1.12);
+  }
+}
+.devgraph[data-effect="Kitsune"] .dg-active .stage svg {
+  animation: dg-art-kitsune 5s ease-in-out infinite;
+  animation-delay: var(--phase) !important;
+}
+@keyframes dg-art-kitsune {
+  36% {
+    transform: scaleX(-1);
+    opacity: 0.4;
+  }
+  48% {
+    transform: translateX(25%) scaleX(-1);
+  }
+  57% {
+    transform: translateX(-20%);
+    opacity: 0.4;
+  }
+}
+.devgraph[data-effect="Spirit"] .dg-active .stage svg {
+  animation: dg-art-spirit 5s ease-in-out infinite;
+  animation-delay: var(--phase) !important;
+}
+@keyframes dg-art-spirit {
+  45% {
+    transform: translate(12%, -32%) scale(0.8);
+    opacity: 0.32;
+  }
+  75% {
+    transform: translate(-10%, 4%);
+  }
+}
+.devgraph[data-effect="Koi"] .dg-active .stage svg {
+  animation: dg-art-koi 5s ease-in-out infinite;
+  animation-delay: var(--phase) !important;
+}
+@keyframes dg-art-koi {
+  25% {
+    transform: translate(-16%, 16%) rotate(-40deg);
+  }
+  48% {
+    transform: translateY(-32%) rotate(32deg);
+  }
+  64% {
+    transform: translate(24%, 20%) rotate(115deg);
+    opacity: 0;
+  }
+  65% {
+    transform: translate(-20%, 20%);
+    opacity: 0;
+  }
+}
+.devgraph[data-effect="Sigil"] .dg-active .stage svg {
+  animation: dg-art-sigil 5s ease-in-out infinite;
+  animation-delay: var(--phase) !important;
+}
+@keyframes dg-art-sigil {
+  48% {
+    transform: rotate(180deg) scale(0.18);
+  }
+  85%,
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.devgraph[data-variant="Pixelated"] .dg-active .stage svg {
+  animation-timing-function: steps(12) !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .devgraph * {
+    animation: none !important;
+  }
+}
+.dg-overlay {
+  position: relative;
+  overflow: clip;
+  container-type: inline-size;
+}
+[data-effect="Serpent"] .dg-content {
+  animation: dg-eat-chart 6s linear infinite;
+}
+@keyframes dg-eat-chart {
+  0%,
+  10%,
+  100% {
+    clip-path: inset(0);
+  }
+  70%,
+  82% {
+    clip-path: inset(0 0 0 100%);
+  }
+}
+[data-effect="Sun"] .dg-content {
+  animation: dg-implode-chart 6s ease-in-out infinite;
+}
+@keyframes dg-implode-chart {
+  25%,
+  76% {
+    transform: none;
+  }
+  42%,
+  48% {
+    transform: scale(0.03);
+  }
+  56% {
+    transform: scale(1.16);
+  }
+}
+.devgraph[data-effect="Sun"][data-adapted="true"] .dg-content * {
+  animation-duration: 6s;
+  animation-delay: 0s !important;
 }
