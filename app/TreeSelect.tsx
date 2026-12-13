@@ -22,7 +22,7 @@ type TreeNodeRenderer = (
     hasChildren: boolean;
     collapsed: boolean;
   },
-) => JSX.Element;
+) => ReactElement;
 
 interface TreeSelectProps {
   value: string;
@@ -48,7 +48,7 @@ function defaultRenderNode(
     hasChildren: boolean;
     collapsed: boolean;
   },
-): JSX.Element {
+): ReactElement {
   const { selected, disabled, toggle, hasChildren, collapsed } = ctx;
   const isFolder = hasChildren && !item.disabled;
   return (
