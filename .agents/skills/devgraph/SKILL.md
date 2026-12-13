@@ -46,3 +46,14 @@ Serpent eats counts from left to right. Sun combines the row and scatters the di
 ## Verify
 
 Run the target's type check and production build. Exercise a populated period, an all-zero period, mobile width, both variants, and reduced motion. Confirm style changes preserve counts. For a custom control panel, check that hidden controls are absent and callback state updates. In the devGraph repo, run node examples/check.mjs against the running app. Report the files changed, validation performed and data source used.
+
+## Independent motion and licensing
+
+Use animationMode="Single" with animation="Serpent" to keep a chosen effect across styles. Auto follows the chart and Off stops motion. Category filters artwork only. Set visible.categoryPicker, stylePicker, variantPicker, animationModePicker and animationPicker individually. Consult the usage guide for allowed lists and picker widths.
+
+Preserve the bundled DPPL-1.0.txt and notices. Commercial use needs a separate paid license. For public repositories include these two credit lines in the README and document significant changes and their authors.
+
+Originally developed by Dev Borah (bitz.dev).
+Official website: https://bitz.is-a.dev/
+
+[Official license updates](https://bitz.is-a.dev/licensepublic)

@@ -2,7 +2,12 @@
 import "@fontsource-variable/jetbrains-mono";
 import "./graph.css";
 import { pixelTrace, pixelPie } from "./Sprites";
-import Elements, { inks, type ElementStyle } from "./Elements";
+import Elements, {
+  Hunt,
+  SolarBurst,
+  inks,
+  type ElementStyle,
+} from "./Elements";
 import { useId, useState } from "react";
 export type Point = { date: string; value: number };
 export const styles = [
@@ -17,7 +22,40 @@ export const styles = [
   ...(Object.keys(inks) as ElementStyle[]),
 ] as const;
 export type Style = (typeof styles)[number];
+export const groups: Record<
+  "General" | "Demon Slayer" | "Original Anime",
+  readonly Style[]
+> = {
+  General: styles.slice(0, 8).sort(),
+  "Demon Slayer": [
+    "Fire",
+    "Flower",
+    "Insect",
+    "Mist",
+    "Moon",
+    "Serpent",
+    "Sound",
+    "Stone",
+    "Sun",
+    "Thunder",
+    "Water",
+    "Wind",
+  ],
+  "Original Anime": ["Kitsune", "Koi", "Sigil", "Spirit"],
+};
+export type Category = "All" | keyof typeof groups;
+export type AnimationMode = "Auto" | "Single" | "Off";
+type Picker =
+  | "categoryPicker"
+  | "stylePicker"
+  | "variantPicker"
+  | "animationModePicker"
+  | "animationPicker";
 export const parts = [
+  "categoryPicker",
+  "stylePicker",
+  "animationModePicker",
+  "animationPicker",
   "picker",
   "variantPicker",
   "plot",
@@ -42,6 +80,17 @@ export type Part = (typeof parts)[number];
 export type Visibility = Partial<Record<Part, boolean>>;
 export type Variant = "HD" | "Pixelated";
 export type Options = {
+  category?: Category;
+  animationMode?: AnimationMode;
+  animation?: Style;
+  allowedAnimations?: readonly Style[];
+  allowedVariants?: readonly Variant[];
+  allowedAnimationModes?: readonly AnimationMode[];
+  pickerLayout?: "compact" | "stretch";
+  pickerWidths?: Partial<Record<Picker, string | number>>;
+  onCategoryChange?: (value: Category) => void;
+  onAnimationModeChange?: (value: AnimationMode) => void;
+  onAnimationChange?: (value: Style) => void;
   variant?: Variant;
   onVariantChange?: (variant: Variant) => void;
   data: Point[];
@@ -61,7 +110,33 @@ const fmt = (date: string) =>
     day: "numeric",
     timeZone: "UTC",
   });
+function useChoice<T extends string>(initial: T, notify?: (value: T) => void) {
+  const [choice, set] = useState(initial);
+  const [last, remember] = useState(initial);
+  if (initial !== last) {
+    remember(initial);
+    set(initial);
+  }
+  return [
+    choice,
+    (value: T) => {
+      set(value);
+      notify?.(value);
+    },
+  ] as const;
+}
 export default function DevGraph({
+  category = "All",
+  animationMode = "Auto",
+  animation = "Serpent",
+  allowedAnimations = styles,
+  allowedVariants = ["HD", "Pixelated"],
+  allowedAnimationModes = ["Auto", "Single", "Off"],
+  onCategoryChange,
+  onAnimationChange,
+  onAnimationModeChange,
+  pickerLayout = "stretch",
+  pickerWidths = {},
   theme = "light",
   ui = "Rounded",
   font = "Paper Mono",
@@ -73,80 +148,145 @@ export default function DevGraph({
   visible = {},
   ...props
 }: Options) {
-  const [mode, setMode] = useState(variant);
-  const [lastMode, setLastMode] = useState(variant);
-  if (lastMode !== variant) {
-    setLastMode(variant);
-    setMode(variant);
+  const [art, setArt] = useChoice(variant, onVariantChange);
+  const [selection, select] = useChoice(style, onStyleChange);
+  const [filter, setFilter] = useChoice(category, onCategoryChange);
+  const [motion, setMotion] = useChoice(animationMode, onAnimationModeChange);
+  const [single, setSingle] = useChoice(animation, onAnimationChange);
+  const categories: Category[] = [
+    "All",
+    ...(Object.keys(groups) as (keyof typeof groups)[]).filter((c) =>
+      groups[c].some((x) => allowedStyles.includes(x)),
+    ),
+  ];
+  const active = categories.includes(filter) ? filter : "All";
+  const choices =
+    active === "All"
+      ? allowedStyles
+      : groups[active].filter((x) => allowedStyles.includes(x));
+  const current = choices.includes(selection) ? selection : choices[0];
+  const mode = allowedVariants.includes(art) ? art : allowedVariants[0];
+  const action = allowedAnimationModes.includes(motion)
+    ? motion
+    : (allowedAnimationModes[0] ?? "Off");
+  const selected = allowedAnimations.includes(single)
+    ? single
+    : allowedAnimations[0];
+  if (!current || !mode) return null;
+  const effect = action === "Single" ? selected : current;
+  function picker<T extends string>(
+    key: Picker,
+    label: string,
+    value: T,
+    items: readonly T[],
+    change: (v: T) => void,
+    grouped = false,
+  ) {
+    if (visible.picker === false || visible[key] === false) return null;
+    const options = (names: readonly string[]) =>
+      names.map((name) => <option key={name}>{name}</option>);
+    return (
+      <div className="dg-field" style={{ flexBasis: pickerWidths[key] }}>
+        <span>{label}</span>
+        <select
+          className="dg-picker"
+          aria-label={label}
+          value={value}
+          onChange={(e) => change(e.target.value as T)}
+        >
+          {grouped
+            ? Object.entries(groups).map(([name, list]) => {
+                const matches = list.filter((x) =>
+                  (items as readonly string[]).includes(x),
+                );
+                return matches.length ? (
+                  <optgroup key={name} label={name}>
+                    {options(matches)}
+                  </optgroup>
+                ) : null;
+              })
+            : options(items)}
+        </select>
+      </div>
+    );
   }
-  const [selection, setSelection] = useState(style);
-  const [previous, setPrevious] = useState(style);
-  if (previous !== style) {
-    setPrevious(style);
-    setSelection(style);
-  }
-  const current = allowedStyles.includes(selection)
-    ? selection
-    : allowedStyles[0];
-  if (!current) return null;
+  const overlay =
+    !(current in inks) &&
+    (effect === "Sun" || effect === "Serpent") &&
+    props.data.some((p) => p.value);
   const ink = props.color ?? inks[current as ElementStyle] ?? "#059669";
   return (
     <div
       className="devgraph"
       data-theme={theme}
-      data-motion={visible.motion !== false}
+      data-motion={visible.motion !== false && action !== "Off" && !!effect}
+      data-effect={effect ?? current}
+      data-adapted={effect !== current}
       data-style={current}
       data-variant={mode}
       data-ui={ui}
       style={{ fontFamily: font + ",monospace" }}
     >
-      <div className="dg-selects">
-        {visible.picker !== false && visible.variantPicker !== false && (
-          <select
-            aria-label="Art variant"
-            className="dg-picker"
-            value={mode}
-            onChange={(e) => {
-              const value = e.target.value as Variant;
-              setMode(value);
-              onVariantChange?.(value);
-            }}
-          >
-            <option>HD</option>
-            <option>Pixelated</option>
-          </select>
+      <div className="dg-selects" data-layout={pickerLayout}>
+        {picker("categoryPicker", "Category", active, categories, (c) => {
+          setFilter(c);
+          if (c !== "All" && !groups[c].includes(current))
+            select(groups[c].find((x) => allowedStyles.includes(x))!);
+        })}
+        {picker("stylePicker", "Graph style", current, choices, select, true)}
+        {picker("variantPicker", "Art variant", mode, allowedVariants, setArt)}
+        {picker(
+          "animationModePicker",
+          "Animation mode",
+          action,
+          allowedAnimationModes,
+          setMotion,
         )}
-        {visible.picker !== false && (
-          <select
-            className="dg-picker"
-            aria-label="Graph style"
-            value={current}
-            onChange={(e) => {
-              const next = e.target.value as Style;
-              setSelection(next);
-              onStyleChange?.(next);
-            }}
-          >
-            {allowedStyles.map((s) => (
-              <option key={s}>{s}</option>
-            ))}
-          </select>
-        )}
+        {action === "Single" &&
+          selected &&
+          picker(
+            "animationPicker",
+            "Animation",
+            selected,
+            allowedAnimations,
+            setSingle,
+            true,
+          )}
       </div>
       {visible.plot !== false && (
-        <Plot
-          key={current + mode}
-          variant={mode}
-          {...props}
-          style={current}
-          visible={visible}
-          color={theme === "dark" && ink === "#242629" ? "#ededed" : ink}
-        />
+        <div
+          className={overlay ? "dg-overlay" : undefined}
+          style={overlay ? { color: ink } : undefined}
+        >
+          <div className={overlay ? "dg-content" : undefined}>
+            <Plot
+              key={current + mode + effect + action}
+              animation={effect}
+              variant={mode}
+              {...props}
+              style={current}
+              visible={visible}
+              color={theme === "dark" && ink === "#242629" ? "#ededed" : ink}
+            />
+          </div>
+          {overlay &&
+            visible.artwork !== false &&
+            visible.series !== false &&
+            (effect === "Sun" ? (
+              <SolarBurst
+                pixel={mode === "Pixelated"}
+                particles={visible.particles !== false}
+              />
+            ) : (
+              <Hunt top="50%" />
+            ))}
+        </div>
       )}
     </div>
   );
 }
 function Plot({
+  animation,
   data,
   visible: v = {},
   variant,
@@ -177,7 +317,8 @@ function Plot({
     return (
       <Elements
         data={data}
-        kind={style as ElementStyle}
+        art={style as ElementStyle}
+        kind={animation ?? style}
         variant={variant}
         color={color}
         format={fmt}
@@ -316,6 +457,7 @@ function Plot({
     >
       {[0, 1, 2, 3, 4].map((i) => (
         <div
+          className="dg-gridline"
           key={i}
           style={{
             position: "absolute",
