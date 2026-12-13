@@ -64,3 +64,16 @@ The live component respects reduced motion. GIFs loop independently. [View still
 ## Contributing
 
 Start changes on a branch from dev. Include a small data example and run the [build and browser checks](docs/playground.md#verification) before opening a pull request.
+
+## Mix charts and animations
+
+Choose a **Category** to narrow the chart list. **Auto** follows the chart, **Single** opens an independent animation menu, and **Off** pauses motion. For example, select General → Calendar and pair it with Serpent from Demon Slayer. [Customize or hide each control](docs/usage.md#mixing-artwork-and-motion).
+
+## License
+
+Originally developed by Dev Borah (bitz.dev).
+Official website: https://bitz.is-a.dev/
+
+This release uses the [Dev Personal Public License 1.0](LICENSE), effective December 13, 2026. [Official license updates](https://bitz.is-a.dev/licensepublic).
+
+Commercial use requires a separate paid license. For public distribution, include the license, preserve notices, credit the original project and document significant modifications and their authors. Public repositories must include the credit above in their README or equivalent. Third-party fonts retain their own licenses.

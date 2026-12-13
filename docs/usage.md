@@ -80,7 +80,11 @@ Set any of these keys to false inside `visible`. Each option affects only the st
 
 | Key | What it controls |
 | --- | --- |
-| picker | Show or hide both dropdowns |
+| picker | Show or hide all dropdowns |
+| categoryPicker | Filter artwork by category |
+| stylePicker | Select artwork |
+| animationModePicker | Select Auto, Single or Off |
+| animationPicker | Select the effect in Single mode |
 | variantPicker | Show the art dropdown when the picker is enabled |
 | plot | Entire chart below the picker |
 | series | Main data marks, including elemental artwork |
@@ -147,3 +151,29 @@ Set `variant="Pixelated"` for sprites and block digits. In a client component, p
 | Sigil | The numbers spin into a shrinking portal and unwind. |
 
 [See HD and Pixelated GIFs side by side](../examples/animated/README.md).
+
+## Mixing artwork and motion
+
+```tsx
+<DevGraph
+  data={data}
+  category="General"
+  style="Calendar"
+  variant="Pixelated"
+  animationMode="Single"
+  animation="Serpent"
+  allowedStyles={["Calendar", "Line", "Fire"]}
+  allowedAnimations={["Serpent", "Sun", "Koi"]}
+  allowedAnimationModes={["Single", "Off"]}
+  allowedVariants={["HD", "Pixelated"]}
+  pickerLayout="stretch"
+  pickerWidths={{ categoryPicker: "12rem", stylePicker: 160 }}
+  visible={{ variantPicker: false }}
+/>
+```
+
+Category defaults to All. The exported `groups` map contains General, Demon Slayer and Original Anime. Categories without allowed artwork disappear. Changing categories picks the first available style if the current style falls outside the group. The animation menu stays independent of category. Auto follows the artwork. Single remembers one effect across style changes. Off, `visible.motion=false` and system reduced motion suppress animation.
+
+The five dropdowns wrap and stretch by default. Set `pickerLayout="compact"` for content sizing. Optional `pickerWidths` values set each flex basis in pixels or CSS lengths. Each picker accepts its own visibility flag. Use `visible={{ picker: false }}` for a fixed chart. Set `onCategoryChange`, `onAnimationModeChange`, `onAnimationChange`, `onStyleChange` and `onVariantChange` in a client component to receive user selections. Changing a corresponding prop resets its local selection.
+
+Include [LICENSE](../LICENSE) when redistributing. See [official DPPL updates](https://bitz.is-a.dev/licensepublic).

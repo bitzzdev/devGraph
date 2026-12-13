@@ -36,7 +36,14 @@ import {
   Database,
   X,
 } from "lucide-react";
-import DevGraph, { Style, parts, type Visibility } from "./DevGraph";
+import DevGraph, {
+  Style,
+  groups,
+  type AnimationMode,
+  type Category,
+  parts,
+  type Visibility,
+} from "./DevGraph";
 import { inks, type ElementStyle } from "./Elements";
 const charts = {
   Area: ChartArea,
@@ -76,6 +83,9 @@ type Repo = { name: string; counts: Record<string, number>; error?: boolean };
 export default function Page() {
   const [variant, setVariant] = useState<"HD" | "Pixelated">("HD");
   const [visible, showPart] = useState<Visibility>({});
+  const [category, setCategory] = useState<Category>("All");
+  const [animationMode, setAnimationMode] = useState<AnimationMode>("Auto");
+  const [animation, setAnimation] = useState<Style>("Serpent");
   function choose(name: Style) {
     change(name);
     paint(inks[name as ElementStyle] ?? colors.Emerald);
@@ -144,6 +154,9 @@ export default function Page() {
 <DevGraph
   data={data}
   style="${style}"
+  category="${category}"
+  animationMode="${animationMode}"
+  animation="${animation}"
   variant="${variant}"
   color="${color}"
   theme="${theme}"
@@ -271,6 +284,12 @@ export default function Page() {
                 font,
                 visible,
                 onStyleChange: choose,
+                category,
+                animationMode,
+                animation,
+                onCategoryChange: setCategory,
+                onAnimationChange: setAnimation,
+                onAnimationModeChange: setAnimationMode,
                 variant,
                 onVariantChange: setVariant,
               }}
@@ -324,18 +343,29 @@ export default function Page() {
             </div>
           </details>
           <h3>Graph style</h3>
-          <div className="tiles">
-            {Object.entries(charts).map(([name, Icon]) => (
-              <button
-                key={name}
-                onClick={() => choose(name as Style)}
-                aria-pressed={style === name}
-              >
-                <Icon />
-                {name}
-              </button>
-            ))}
-          </div>
+          {Object.entries(groups).map(
+            ([group, names]) =>
+              (category === "All" || category === group) && (
+                <div key={group}>
+                  <h4>{group}</h4>
+                  <div className="tiles">
+                    {names.map((name) => {
+                      const Icon = charts[name];
+                      return (
+                        <button
+                          key={name}
+                          onClick={() => choose(name as Style)}
+                          aria-pressed={style === name}
+                        >
+                          <Icon />
+                          {name}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              ),
+          )}
           <div className="palette">
             <h3>Color</h3>
             {Object.entries(colors).map(([name, c]) => (
