@@ -1,6 +1,15 @@
 "use client";
 import { useEffect, useState } from "react";
 import {
+  Waves,
+  Flame,
+  Droplets,
+  CloudFog,
+  Flower,
+  Moon,
+  Sun,
+  Wind,
+  Zap,
   GitBranch,
   BookOpen,
   ChartArea,
@@ -20,6 +29,7 @@ import {
   X,
 } from "lucide-react";
 import DevGraph, { Style } from "./DevGraph";
+import { inks, type ElementStyle } from "./Elements";
 const charts = {
   Area: ChartArea,
   Line: ChartLine,
@@ -28,6 +38,15 @@ const charts = {
   Pie: ChartPie,
   Calendar: Grid3X3,
   Dots: ChartScatter,
+  Wave: Waves,
+  Fire: Flame,
+  Water: Droplets,
+  Mist: CloudFog,
+  Flower,
+  Moon,
+  Sun,
+  Thunder: Zap,
+  Wind,
 };
 const colors = {
   Emerald: "#059669",
@@ -39,6 +58,9 @@ const colors = {
 };
 type Repo = { name: string; counts: Record<string, number>; error?: boolean };
 export default function Page() {
+  const [theme, setTheme] = useState<"dark" | "light">("light"),
+    [ui, setUi] = useState<"Rounded" | "Square">("Rounded"),
+    [font, setFont] = useState("Paper Mono");
   const [repos, set] = useState<Repo[]>([]),
     [index, select] = useState(-1),
     [style, change] = useState<Style>("Area"),
@@ -95,9 +117,17 @@ export default function Page() {
   data={data}
   style="${style}"
   color="${color}"
+  theme="${theme}"
+  ui="${ui}"
+  font="${font}"
 />`;
   return (
-    <>
+    <div
+      className="studio"
+      data-theme={theme}
+      data-ui={ui}
+      style={{ fontFamily: font + ",monospace" }}
+    >
       <header>
         <nav>
           <strong>
@@ -145,6 +175,35 @@ export default function Page() {
             </select>
           </label>
         </section>
+        <div className="tools">
+          <button
+            aria-pressed={theme === "dark"}
+            onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+          >
+            {theme === "dark" ? <Sun /> : <Moon />}
+            {theme === "dark" ? "Light" : "Dark"}
+          </button>
+          <button
+            aria-pressed={ui === "Square"}
+            onClick={() => setUi(ui === "Square" ? "Rounded" : "Square")}
+          >
+            {ui === "Square" ? "Rounded" : "Square"} UI
+          </button>
+          <label>
+            {font.replace(" Variable", "")}
+            <ChevronDown />
+            <select
+              aria-label="Typeface"
+              value={font}
+              onChange={(e) => setFont(e.target.value)}
+            >
+              <option>Paper Mono</option>
+              <option value="JetBrains Mono Variable">JetBrains Mono</option>
+              <option>Arial</option>
+              <option>Georgia</option>
+            </select>
+          </label>
+        </div>
         <article>
           <section>
             <div>
@@ -172,7 +231,7 @@ export default function Page() {
           {failed || repo?.error ? (
             <p>Git history unavailable. Check the configured repository.</p>
           ) : now ? (
-            <DevGraph {...{ style, color, data }} />
+            <DevGraph {...{ style, color, data, theme, ui, font }} />
           ) : (
             <div className="empty">Loading activity…</div>
           )}
@@ -191,7 +250,11 @@ export default function Page() {
             {Object.entries(charts).map(([name, Icon]) => (
               <button
                 key={name}
-                onClick={() => change(name as Style)}
+                onClick={() => {
+                  change(name as Style);
+                  const ink = inks[name as ElementStyle];
+                  if (ink) paint(ink);
+                }}
                 aria-pressed={style === name}
               >
                 <Icon />
@@ -237,12 +300,14 @@ export default function Page() {
               .env.local and restart Next.js. Select a repository above the
               graph. History refreshes every minute. Pie groups commits by
               weekday. Candles show opening, high, low and closing daily counts
-              across seven intervals. Calendar uses one year.
+              across seven intervals. Calendar uses one year. Element size and
+              glow reflect totals for each of seven intervals.
             </p>
           )}
           <p>
-            Copy DevGraph.tsx and graph.css into your app. Pass {count} daily
-            records in ascending order as data, including zero days.
+            Copy the graph files and fonts listed in README into your app. Pass{" "}
+            {count} daily records in ascending order as data, including zero
+            days.
           </p>
           <pre>{code}</pre>
           <button
@@ -258,6 +323,6 @@ export default function Page() {
           </button>
         </dialog>
       )}
-    </>
+    </div>
   );
 }

@@ -280,3 +280,126 @@ pre {
     font-size: 28px;
   }
 }
+.studio {
+  min-height: 100vh;
+  background: var(--base);
+  display: flow-root;
+}
+.studio :is(header, article, dialog, label, button) {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--rule);
+}
+.studio :is(.crumb, p, .metric, small, .tiles button) {
+  color: var(--muted);
+  font-family: inherit;
+}
+.studio a svg {
+  fill: var(--ink);
+}
+.studio :is(.ranges, pre, button:hover) {
+  background: var(--base);
+}
+.studio .ranges button {
+  background: transparent;
+  color: var(--muted);
+}
+.studio .ranges button[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--ink);
+}
+.studio .dark,
+.studio .tiles button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--surface);
+  border-color: var(--ink);
+  box-shadow: none;
+}
+.studio .palette button {
+  color: white;
+}
+.tools {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 22px;
+}
+.tools button,
+.tools label {
+  font-size: 13px;
+  border: 1px solid var(--rule);
+  padding: 9px 12px;
+}
+.tools + article {
+  margin-top: 12px;
+}
+.studio[data-ui="Square"]
+  :is(button, label, .ranges, strong i, article, dialog, pre),
+.studio[data-ui="Square"] .calendar i {
+  border-radius: 0;
+  box-shadow: none;
+}
+.studio[data-ui="Square"] strong i {
+  background: var(--ink);
+  color: var(--surface);
+}
+.studio[data-ui="Square"] h3 {
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 12px;
+}
+.studio[data-ui="Square"] .tiles {
+  gap: 0;
+}
+.studio[data-ui="Square"] .tiles button {
+  margin: -1px 0 0 -1px;
+}
+.studio[data-ui="Square"] article {
+  position: relative;
+}
+.studio[data-ui="Square"] article:before {
+  content: "+";
+  position: absolute;
+  top: -10px;
+  left: -6px;
+  color: var(--muted);
+}
+.studio .tiles {
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+}
+@media (max-width: 850px) {
+  .studio .tiles {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .studio .tiles button {
+    padding: 10px 0;
+  }
+}
+@media (max-width: 540px) {
+  .studio .ranges button {
+    padding: 6px;
+    font-size: 11px;
+  }
+  .studio .metric {
+    font-size: 11px;
+  }
+  .studio .tools > * {
+    font-size: 11px;
+    padding: 8px;
+  }
+  .devgraph .axis span:nth-child(even) {
+    display: none;
+  }
+  .studio nav {
+    gap: 4px;
+  }
+  .studio .docs {
+    margin-right: 0;
+  }
+  .studio .tiles {
+    gap: 4px;
+  }
+  .studio .tiles button {
+    font-size: 11px;
+  }
+}
