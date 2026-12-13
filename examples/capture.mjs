@@ -1,3 +1,4 @@
+import { animate } from "./animate.mjs";
 import { chromium } from "playwright";
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import assert from "node:assert/strict";
@@ -21,18 +22,27 @@ try {
     .selectOption({ label: "@bitzzzdev" });
   const card = page.locator("article").first();
   const styles = await page.locator(".tiles button").allTextContents();
-  if (process.env.CAPTURE_STYLES)
+  if (
+    process.env.CAPTURE_STYLES &&
+    process.env.GIFS !== "1" &&
+    process.env.SHOWCASE !== "1"
+  )
     styles.splice(0, styles.length, ...process.env.CAPTURE_STYLES.split(","));
-  const showcase = process.env.SHOWCASE === "1";
+  const gifs = process.env.GIFS === "1";
+  const showcase = gifs || process.env.SHOWCASE === "1";
   if (showcase) {
     await page.getByRole("button", { name: "Dark", exact: true }).click();
     await page.getByRole("button", { name: "Square UI" }).click();
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    await mkdir("examples/showcase", { recursive: true });
+    await page.emulateMedia({
+      reducedMotion: gifs ? "no-preference" : "reduce",
+    });
+    const out = gifs ? "examples/animated" : "examples/showcase";
+    await mkdir(out, { recursive: true });
     await page.locator(".ranges").getByText("7D").click();
-    let gallery =
-      "# Wave and animated elements\n\nStatic frames from the Square UI in dark mode. Each column in the elemental views represents one day of GitHub contributions for @bitzzzdev.\n";
-    for (const style of styles.slice(7)) {
+    let gallery = gifs
+      ? "# Animated graphs\n\nPublic contributions by @bitzzzdev, December 7–13, 2026. Each loop shows one chart with the same data. [Static previews](../showcase/README.md)\n"
+      : "# Wave and animated elements\n\nStatic frames from the Square UI in dark mode. Each column in the elemental views represents one day of GitHub contributions for @bitzzzdev.\n";
+    for (const style of styles.slice(styles.indexOf("Wave"))) {
       await page.locator(".tiles").getByText(style, { exact: true }).click();
       await card
         .locator(".metric")
@@ -44,10 +54,22 @@ try {
         .locator(".number small")
         .evaluate((e, date) => (e.textContent = "7 days ending " + date), end);
       await page.mouse.move(0, 0);
-      await card.screenshot({ path: "examples/showcase/" + style + ".png" });
+      if (gifs) {
+        await animate(card, out + "/" + style + ".gif");
+        gallery +=
+          "\n## " +
+          style +
+          "\n\n![" +
+          style +
+          " contribution graph](" +
+          style +
+          ".gif)\n";
+        continue;
+      }
+      await card.screenshot({ path: out + "/" + style + ".png" });
       gallery += "\n## " + style + "\n\n![" + style + "](" + style + ".png)\n";
     }
-    await writeFile("examples/showcase/README.md", gallery);
+    await writeFile(out + "/README.md", gallery);
   } else {
     const colors = await page
       .locator(".palette button")
