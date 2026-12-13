@@ -41,7 +41,65 @@ try {
   }
   const picker = p.getByRole("combobox", { name: "Graph style" });
   assert.equal(await picker.locator("option").count(), 24);
+  const variant = p.getByRole("combobox", { name: "Art variant" });
+  await p.setViewportSize({ width: 1200, height: 950 });
+  const effects = new Set();
+  for (const style of (await picker.locator("option").allTextContents()).slice(
+    8,
+  )) {
+    await picker.selectOption(style);
+    for (const mode of ["HD", "Pixelated"]) {
+      await variant.selectOption(mode);
+      assert.equal(
+        await p.locator(".devgraph").getAttribute("data-variant"),
+        mode,
+      );
+      const pixel = mode === "Pixelated";
+      assert.equal(
+        await p.locator(".stage svg").first().getAttribute("viewBox"),
+        pixel ? "0 0 16 16" : "-6 -6 112 112",
+      );
+      assert.equal((await p.locator(".dg-total svg").count()) > 0, pixel);
+      const effect = await p
+        .locator(".dg-total i")
+        .first()
+        .evaluate((el) => getComputedStyle(el).animationName);
+      assert.notEqual(effect, "none");
+      effects.add(effect);
+      const sample = async (time) =>
+        p.locator(".elements").evaluate((el, time) => {
+          el.getAnimations({ subtree: true }).forEach((a) => {
+            a.pause();
+            a.currentTime = time;
+          });
+          return Array.from(
+            el.querySelectorAll(".dg-total"),
+            (b) => b.getBoundingClientRect().width,
+          );
+        }, time);
+      if (style === "Serpent") {
+        assert.equal((await sample(0)).filter((w) => w > 1).length, 7);
+        assert.equal((await sample(2230)).filter((w) => w > 1).length, 4);
+        assert.equal((await sample(4450)).filter((w) => w > 1).length, 0);
+        assert.equal((await sample(5700)).filter((w) => w > 1).length, 7);
+      }
+      if (style === "Sun") {
+        await sample(2250);
+        assert.equal(await p.locator(".dg-shock").count(), 7);
+        const offset = await p
+          .locator(".dg-total i")
+          .first()
+          .evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m42);
+        assert.ok(offset < -30);
+      }
+    }
+  }
+  assert.equal(effects.size, 16);
+  await picker.selectOption("Area");
+  assert.equal(await variant.count(), 0);
   await picker.selectOption("Fire");
+  assert.equal(await variant.inputValue(), "Pixelated");
+  await variant.selectOption("HD");
   assert.equal(await p.locator(".devgraph").getAttribute("data-style"), "Fire");
   assert.equal(await p.locator(".dg-line").count(), 7);
   const tracks = () =>
@@ -63,6 +121,7 @@ try {
     labels: ".dg-date",
     baseline: ".dg-line",
     particles: ".dg-motes",
+    variantPicker: '[aria-label="Art variant"]',
     picker: ".dg-picker",
     plot: ".elements",
   })) {

@@ -78,14 +78,15 @@
   color: inherit;
 }
 .elements {
-  height: 260px;
   display: flex;
+  position: relative;
   align-items: center;
-  overflow: auto;
   gap: 4px;
+  min-width: 100%;
+  width: max-content;
 }
 .elements > div {
-  flex: 1;
+  flex: 1 0 66px;
   min-width: 66px;
   text-align: center;
 }
@@ -282,7 +283,7 @@
   width: auto;
   height: auto;
   max-width: 100%;
-  margin: 14px 0 0 auto;
+  margin: 14px 0 0;
   padding: 7px 12px;
   border: 1px solid var(--rule);
   background: var(--surface);
@@ -320,7 +321,6 @@
 }
 .dg-active {
   --cycle: 5s;
-  --effect: dg-tide;
 }
 [data-style="Fire"] .dg-active {
   --effect: dg-burn;
@@ -328,13 +328,47 @@
 [data-style="Wind"] .dg-active {
   --effect: dg-blow;
 }
-:is([data-style="Stone"], [data-style="Thunder"], [data-style="Sound"])
-  .dg-active {
-  --effect: dg-impact;
+[data-style="Serpent"] .dg-active {
+  --effect: dg-devour;
 }
-:is([data-style="Mist"], [data-style="Spirit"], [data-style="Moon"])
-  .dg-active {
-  --effect: dg-fade;
+[data-style="Sun"] .dg-active {
+  --effect: dg-nova;
+}
+[data-style="Water"] .dg-active {
+  --effect: dg-submerge;
+}
+[data-style="Insect"] .dg-active {
+  --effect: dg-flutter;
+}
+[data-style="Stone"] .dg-active {
+  --effect: dg-crush;
+}
+[data-style="Sound"] .dg-active {
+  --effect: dg-equalize;
+}
+[data-style="Kitsune"] .dg-active {
+  --effect: dg-illusion;
+}
+[data-style="Koi"] .dg-active {
+  --effect: dg-leap;
+}
+[data-style="Spirit"] .dg-active {
+  --effect: dg-ascend;
+}
+[data-style="Sigil"] .dg-active {
+  --effect: dg-portal;
+}
+[data-style="Mist"] .dg-active {
+  --effect: dg-evaporate;
+}
+[data-style="Flower"] .dg-active {
+  --effect: dg-blossom;
+}
+[data-style="Moon"] .dg-active {
+  --effect: dg-eclipse;
+}
+[data-style="Thunder"] .dg-active {
+  --effect: dg-surge;
 }
 .dg-active :is(.dg-total i, .dg-line, .dg-date) {
   animation: var(--effect) var(--cycle) ease-in-out infinite;
@@ -351,7 +385,7 @@
   background: linear-gradient(to right, var(--rule), currentColor, var(--rule));
 }
 .dg-active .dg-motes i {
-  animation: dg-ash var(--cycle) linear infinite;
+  animation: var(--dust, dg-ash) var(--cycle) linear infinite;
   animation-delay: calc(var(--phase) + var(--lag));
 }
 [data-style="Wind"] .dg-active .dg-motes i {
@@ -536,4 +570,787 @@
 }
 .devgraph[data-motion="false"] * {
   animation: none !important;
+}
+.dg-selects {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.dg-scroll {
+  display: grid;
+  align-items: center;
+  min-height: 270px;
+  grid-template-columns: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  --gleam: color-mix(in srgb, currentColor 23%, white);
+  --bright: color-mix(in srgb, currentColor 67%, white);
+  --shade: color-mix(in srgb, currentColor 64%, #100721);
+}
+.dg-scroll .elements {
+  width: auto;
+  min-width: max-content;
+}
+.dg-scroll .elements > div {
+  min-width: 66px;
+  flex: 1 1 0;
+}
+.dg-scroll .dg-total {
+  font-size: 21px;
+  line-height: 24px;
+  display: block;
+  font-variant-numeric: tabular-nums;
+}
+.dg-active .dg-line {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, currentColor 54%, var(--rule)),
+    transparent
+  );
+}
+.dg-scroll .stage svg {
+  height: auto;
+  aspect-ratio: 1;
+}
+[data-variant="Pixelated"] .stage svg {
+  animation: dg-hop 1.8s steps(4) infinite alternate;
+}
+[data-variant="Pixelated"] .dg-total i,
+[data-variant="Pixelated"] .dg-line,
+[data-variant="Pixelated"] .dg-date {
+  animation-timing-function: steps(6) !important;
+}
+[data-variant="Pixelated"] .dg-line {
+  background: repeating-linear-gradient(
+    90deg,
+    currentColor 0 5px,
+    transparent 5px 8px
+  );
+  height: 2px;
+}
+[data-variant="Pixelated"] .dg-total {
+  font-family: "JetBrains Mono Variable", monospace;
+  font-weight: 800;
+  text-shadow: 2px 2px var(--rule);
+}
+@keyframes dg-hop {
+  to {
+    transform: translateY(-7px);
+  }
+}
+/* The moving head and each interval share a six-second clock. */
+.dg-hunt {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+.dg-hunt > div {
+  position: absolute;
+  opacity: 0;
+  animation: dg-hunt 6s linear infinite;
+}
+.dg-hunt b,
+.dg-hunt > div > i {
+  display: block;
+  position: absolute;
+  top: -9px;
+  width: 18px;
+  height: 18px;
+  border-radius: 35%;
+  background: linear-gradient(
+    150deg,
+    var(--bright),
+    var(--ink-effect, currentColor)
+  );
+  box-shadow: inset 0 -4px var(--shade);
+}
+.dg-hunt > div > i {
+  right: calc(10px + 17px * var(--segment));
+  transform: scale(calc(1 - var(--segment) * 0.042));
+  animation: dg-tail 6s linear infinite;
+  animation-delay: calc(0.14s * var(--segment));
+}
+.dg-hunt b {
+  color: inherit;
+  left: -13px;
+  top: -12px;
+  height: 24px;
+  width: 28px;
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% 31%,
+    66% 50%,
+    100% 69%,
+    100% 100%,
+    0 100%
+  );
+  animation: dg-chomp 0.34s steps(2) infinite;
+}
+.dg-hunt b i {
+  position: absolute;
+  left: 12px;
+  top: 4px;
+  width: 5px;
+  height: 5px;
+  background: #111;
+  border-radius: 50%;
+}
+[data-variant="Pixelated"] .dg-hunt :is(i, b) {
+  border-radius: 0;
+}
+[data-variant="Pixelated"] .dg-hunt > div {
+  animation-timing-function: steps(56);
+}
+[data-style="Serpent"] .dg-active :is(.dg-total i, .dg-date, .dg-line) {
+  animation: dg-devour 6s linear var(--bite) infinite;
+}
+[data-style="Serpent"] .dg-active .dg-date {
+  animation-name: dg-dodge;
+}
+/* Normalized position of the head. All eaten slots refill together. */
+@property --dg-clock {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+[data-style="Serpent"] .elements {
+  animation: dg-clock 6s linear infinite;
+}
+@keyframes dg-clock {
+  to {
+    --dg-clock: 1;
+  }
+}
+[data-style="Serpent"] .dg-active {
+  --remaining: clamp(
+    0,
+    max(
+      (0.11 + 0.6 * var(--slot) - var(--dg-clock)) * 40,
+      (var(--dg-clock) - 0.81) * 10
+    ),
+    1
+  );
+}
+[data-style="Serpent"] .dg-active .dg-total {
+  transform: scale(var(--remaining));
+}
+[data-style="Serpent"] .dg-active .dg-line {
+  animation: none;
+  clip-path: inset(0 0 0 calc(100% - var(--remaining) * 100%));
+}
+@keyframes dg-hunt {
+  0%,
+  8% {
+    opacity: 0;
+    left: 0;
+  }
+  10% {
+    opacity: 1;
+    left: 0;
+  }
+  70% {
+    left: 100%;
+    opacity: 1;
+  }
+  85%,
+  100% {
+    left: 126%;
+    opacity: 0;
+  }
+}
+@keyframes dg-tail {
+  0%,
+  7% {
+    opacity: 0;
+  }
+  10%,
+  72% {
+    opacity: 1;
+  }
+  85%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes dg-chomp {
+  50% {
+    clip-path: polygon(
+      0 0,
+      100% 0,
+      100% 45%,
+      70% 50%,
+      100% 55%,
+      100% 100%,
+      0 100%
+    );
+  }
+}
+@keyframes dg-devour {
+  6%,
+  12% {
+    transform: none;
+  }
+  8% {
+    transform: scale(1.25);
+    color: var(--ink-effect);
+  }
+}
+@keyframes dg-dodge {
+  6%,
+  19% {
+    transform: none;
+  }
+  11% {
+    transform: translateY(10px);
+  }
+}
+/* A single synchronized supernova throws neighboring digits in opposite directions. */
+[data-style="Sun"]
+  .dg-active
+  :is(.dg-total i, .dg-line, .dg-date, .dg-motes i) {
+  animation-delay: 0s;
+}
+[data-style="Sun"] .dg-active .dg-date {
+  animation-name: dg-dodge-sun;
+}
+[data-style="Sun"] .dg-active .dg-line {
+  animation-name: dg-flashline;
+}
+[data-style="Sun"] .dg-active .stage svg {
+  animation: dg-collapse 5s ease-in-out infinite;
+  animation-delay: 0s !important;
+}
+.dg-shock {
+  position: relative;
+  height: 0;
+  pointer-events: none;
+}
+.dg-shock i {
+  position: absolute;
+  width: 92px;
+  height: 92px;
+  left: 50%;
+  top: -12px;
+  border: 2px solid currentColor;
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  animation: dg-shock 5s ease-out infinite;
+}
+.dg-shock i + i {
+  animation-delay: 0.14s;
+  border-width: 1px;
+}
+[data-variant="Pixelated"] .dg-shock i {
+  border-radius: 0;
+  animation-timing-function: steps(10);
+}
+[data-style="Sun"] .dg-active {
+  --dust: dg-rays;
+}
+[data-style="Sun"] .dg-motes i {
+  width: 2px;
+  height: 14px;
+  background: linear-gradient(currentColor, var(--gleam));
+}
+@keyframes dg-collapse {
+  26%,
+  75% {
+    transform: none;
+  }
+  39% {
+    transform: translateY(76px) scale(0.16);
+  }
+  43% {
+    transform: translateY(65px) scale(1.42);
+  }
+  55% {
+    transform: translateY(30px) scale(0.7);
+  }
+}
+@keyframes dg-nova {
+  26%,
+  81% {
+    transform: none;
+    opacity: 1;
+  }
+  39% {
+    transform: translateY(-12px) scale(0.25);
+    color: var(--ink-effect);
+  }
+  45% {
+    transform: translate(var(--launch), var(--rise)) rotate(170deg) scale(1.6);
+    opacity: 1;
+  }
+  56% {
+    transform: translate(var(--launch), -130px) rotate(320deg);
+    opacity: 0;
+  }
+  63% {
+    transform: translateY(5px) scale(0.1);
+    opacity: 0;
+  }
+  75% {
+    transform: scale(1.22);
+    opacity: 1;
+  }
+}
+@keyframes dg-shock {
+  0%,
+  39% {
+    opacity: 0;
+    scale: 1;
+    transform: translate(-50%, -50%) scale(0);
+  }
+  41% {
+    opacity: 1;
+  }
+  59%,
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(2.3);
+  }
+}
+@keyframes dg-rays {
+  0%,
+  39% {
+    opacity: 0;
+    transform: rotate(var(--angle));
+  }
+  41% {
+    opacity: 1;
+  }
+  59%,
+  100% {
+    opacity: 0;
+    transform: rotate(var(--angle)) translateY(var(--distance)) scaleY(0.3);
+  }
+}
+@keyframes dg-dodge-sun {
+  39%,
+  66% {
+    transform: none;
+  }
+  47% {
+    transform: translateY(16px);
+    opacity: 0.24;
+  }
+}
+@keyframes dg-flashline {
+  30%,
+  65% {
+    transform: none;
+  }
+  39% {
+    transform: scaleX(0.04);
+  }
+  44% {
+    transform: scale(1.2, 3);
+    background: currentColor;
+  }
+}
+/* Different movement, rhythm and particle behavior per element. */
+@keyframes dg-submerge {
+  28%,
+  78% {
+    transform: none;
+    opacity: 1;
+  }
+  43% {
+    transform: translateY(12px) skewX(-22deg);
+    opacity: 0.2;
+  }
+  57% {
+    transform: translateY(-22px) skewX(15deg);
+    color: var(--ink-effect);
+  }
+  68% {
+    transform: translateY(3px);
+  }
+}
+@keyframes dg-flutter {
+  22%,
+  77% {
+    transform: none;
+  }
+  34%,
+  46%,
+  58% {
+    transform: translateY(-15px) scaleX(0.3) rotate(-18deg);
+  }
+  40%,
+  52% {
+    transform: translateY(-27px) rotate(18deg);
+    color: var(--ink-effect);
+  }
+}
+@keyframes dg-crush {
+  26%,
+  72% {
+    transform: none;
+  }
+  39% {
+    transform: translateY(-4px);
+  }
+  43%,
+  54% {
+    transform: translateY(7px) scale(1.55, 0.18);
+  }
+  63% {
+    transform: scale(0.86, 1.3);
+  }
+}
+@keyframes dg-equalize {
+  25%,
+  70% {
+    transform: none;
+  }
+  31%,
+  49%,
+  62% {
+    transform: scaleY(1.8);
+    color: var(--ink-effect);
+  }
+  38%,
+  54% {
+    transform: scaleY(0.48);
+  }
+}
+@keyframes dg-illusion {
+  28%,
+  70% {
+    transform: none;
+    text-shadow: none;
+  }
+  42% {
+    transform: rotateY(180deg);
+    text-shadow:
+      17px 0 var(--ink-effect),
+      -17px 0 var(--ink-effect);
+  }
+  55% {
+    transform: rotateY(360deg);
+    text-shadow:
+      0 -15px var(--ink-effect),
+      0 15px var(--ink-effect);
+  }
+}
+@keyframes dg-leap {
+  24%,
+  76% {
+    transform: none;
+  }
+  35% {
+    transform: translate(-12px, -22px) rotate(-55deg);
+  }
+  46% {
+    transform: translate(0, -45px) rotate(12deg);
+  }
+  58% {
+    transform: translate(14px, 5px) rotate(65deg);
+  }
+}
+@keyframes dg-ascend {
+  20%,
+  80% {
+    transform: none;
+    opacity: 1;
+  }
+  49% {
+    transform: translateY(-65px) scale(0.65);
+    opacity: 0;
+  }
+  50% {
+    transform: translateY(16px);
+    opacity: 0;
+  }
+}
+@keyframes dg-portal {
+  25%,
+  85% {
+    transform: none;
+  }
+  48%,
+  54% {
+    transform: rotate(540deg) scale(0);
+  }
+  72% {
+    transform: rotate(720deg) scale(1.2);
+  }
+  85% {
+    transform: rotate(720deg);
+  }
+}
+@keyframes dg-evaporate {
+  25%,
+  80% {
+    filter: none;
+    opacity: 1;
+    letter-spacing: normal;
+  }
+  49% {
+    filter: blur(5px);
+    opacity: 0.12;
+    transform: translateX(12px);
+  }
+  63% {
+    filter: blur(2px);
+    transform: translateX(-6px);
+  }
+}
+@keyframes dg-blossom {
+  26%,
+  79% {
+    transform: none;
+  }
+  38% {
+    transform: scale(0.1) translateY(8px);
+  }
+  56% {
+    transform: translateY(-11px) scale(1.55) rotate(12deg);
+    color: var(--ink-effect);
+  }
+  68% {
+    transform: rotate(-8deg);
+  }
+}
+@keyframes dg-eclipse {
+  25%,
+  83% {
+    clip-path: inset(0);
+  }
+  46%,
+  53% {
+    clip-path: inset(0 0 0 100%);
+  }
+  54% {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+@keyframes dg-surge {
+  30%,
+  47%,
+  63% {
+    transform: none;
+    text-shadow: none;
+  }
+  36%,
+  52% {
+    transform: skewX(-30deg) translateX(-5px);
+    text-shadow: 4px -5px var(--ink-effect);
+  }
+  39%,
+  56% {
+    transform: skewX(26deg) translateX(4px);
+    text-shadow: -4px 3px var(--ink-effect);
+  }
+}
+[data-style="Stone"] .dg-active .stage svg {
+  animation: dg-drop 5s ease-in-out var(--phase) infinite !important;
+}
+@keyframes dg-drop {
+  21%,
+  65% {
+    transform: none;
+  }
+  37% {
+    transform: translateY(-14px);
+  }
+  43%,
+  52% {
+    transform: translateY(50px);
+  }
+}
+[data-style="Sound"] .dg-total i {
+  transform-origin: bottom;
+}
+[data-style="Water"] .dg-active {
+  --dust: dg-bubble;
+}
+[data-style="Water"] .dg-motes i {
+  border: 1px solid currentColor;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: transparent;
+}
+@keyframes dg-bubble {
+  30% {
+    opacity: 0;
+  }
+  42% {
+    opacity: 0.8;
+  }
+  65% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) scale(1.5);
+  }
+}
+:is([data-style="Flower"], [data-style="Insect"]) .dg-active {
+  --dust: dg-petal;
+}
+:is([data-style="Flower"], [data-style="Insect"]) .dg-motes i {
+  width: 6px;
+  height: 9px;
+  border-radius: 100% 5%;
+}
+@keyframes dg-petal {
+  35% {
+    opacity: 0;
+  }
+  52% {
+    transform: translate(var(--dx), var(--dy)) rotate(var(--angle));
+    opacity: 1;
+  }
+  80% {
+    transform: translate(var(--dx), 15px) rotate(370deg);
+    opacity: 0;
+  }
+}
+[data-style="Stone"] .dg-active {
+  --dust: dg-debris;
+}
+@keyframes dg-debris {
+  39% {
+    opacity: 0;
+  }
+  45% {
+    transform: translate(var(--dx), -15px) rotate(var(--angle));
+    opacity: 1;
+  }
+  60% {
+    transform: translate(var(--dx), 12px);
+    opacity: 0;
+  }
+}
+[data-style="Thunder"] .dg-active {
+  --dust: dg-spark;
+}
+[data-style="Thunder"] .dg-motes i {
+  width: 1px;
+  height: 17px;
+}
+@keyframes dg-spark {
+  34%,
+  57% {
+    opacity: 0;
+  }
+  39%,
+  51% {
+    opacity: 1;
+    transform: rotate(var(--angle)) translateY(22px);
+  }
+}
+.devgraph[data-motion="false"] .elements * {
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .devgraph .elements * {
+    animation: none !important;
+  }
+}
+.dg-scroll .elements {
+  overflow: clip;
+  overflow-clip-margin: 0;
+  padding: 24px 0;
+}
+.dg-scroll .elements .dg-hunt {
+  margin-top: 24px;
+}
+.dg-scroll .elements .dg-total {
+  position: relative;
+  z-index: 1;
+}
+[data-variant="Pixelated"] .dg-total svg {
+  display: block;
+  margin: 0 2px;
+  filter: drop-shadow(2px 2px var(--rule));
+}
+[data-variant="Pixelated"] .dg-total {
+  line-height: 20px;
+  height: 24px;
+  padding-top: 2px;
+  box-sizing: border-box;
+}
+[data-variant="Pixelated"] .dg-motes i {
+  border-radius: 0;
+  animation-timing-function: steps(8);
+}
+:is(
+    [data-style="Koi"],
+    [data-style="Sigil"],
+    [data-style="Insect"],
+    [data-style="Flower"],
+    [data-style="Kitsune"],
+    [data-style="Spirit"]
+  )
+  .dg-active
+  .dg-date {
+  animation-name: dg-caption;
+}
+@keyframes dg-caption {
+  30%,
+  72% {
+    transform: none;
+  }
+  50% {
+    transform: translateY(4px);
+    color: var(--ink-effect);
+  }
+}
+[data-style="Koi"] .dg-active .dg-line {
+  animation-name: dg-splash;
+}
+@keyframes dg-splash {
+  28%,
+  76% {
+    transform: none;
+  }
+  42% {
+    transform: scaleX(0.15);
+  }
+  55% {
+    transform: scaleY(3) translateY(2px);
+  }
+}
+[data-style="Insect"][data-variant="Pixelated"] .stage svg {
+  animation: dg-flap 0.95s steps(4) infinite;
+}
+[data-style="Sound"][data-variant="Pixelated"] .stage svg {
+  animation: dg-pulse 0.9s steps(6) infinite;
+}
+[data-style="Fire"][data-variant="Pixelated"] .stage svg {
+  animation: flicker 0.5s steps(3) infinite alternate;
+}
+[data-style="Thunder"][data-variant="Pixelated"] .stage svg {
+  animation: flash 2.2s steps(4) infinite;
+}
+[data-style="Koi"][data-variant="Pixelated"] .stage svg {
+  animation: koi-rock 3s steps(6) infinite;
+}
+[data-style="Kitsune"][data-variant="Pixelated"] .stage svg {
+  animation: fox-tilt 3s steps(5) infinite;
+}
+[data-style="Sigil"][data-variant="Pixelated"] .stage svg {
+  animation: dg-pixel-seal 4s steps(8) infinite;
+}
+@keyframes dg-pixel-seal {
+  50% {
+    transform: scale(0.75) rotate(45deg);
+  }
+}
+[data-style="Wind"][data-variant="Pixelated"] .stage svg {
+  animation: mist 1.2s steps(3) infinite alternate;
+}
+[data-style="Spirit"][data-variant="Pixelated"] .stage svg {
+  animation: spirit-float 3s steps(6) infinite;
+}
+[data-style="Serpent"][data-variant="Pixelated"] .stage svg {
+  animation: dg-slither 2s steps(6) infinite;
 }
