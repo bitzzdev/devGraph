@@ -1,6 +1,10 @@
 "use client";
 import { useEffect, useState } from "react";
 import {
+  Fish,
+  Ghost,
+  Drama,
+  Orbit,
   Waves,
   Flame,
   Droplets,
@@ -47,6 +51,10 @@ const charts = {
   Sun,
   Thunder: Zap,
   Wind,
+  Kitsune: Drama,
+  Koi: Fish,
+  Spirit: Ghost,
+  Sigil: Orbit,
 };
 const colors = {
   Emerald: "#059669",

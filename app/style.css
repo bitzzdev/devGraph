@@ -403,3 +403,12 @@ pre {
     font-size: 11px;
   }
 }
+@media (min-width: 851px) {
+  .studio .tiles {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .studio .tiles button {
+    flex-direction: row;
+    padding: 12px 0;
+  }
+}

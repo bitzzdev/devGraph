@@ -37,11 +37,11 @@ The endpoint exposes checkout names and daily counts to anyone with access to th
 
 ## Wave and elements
 
-[See all nine new examples](examples/showcase/README.md)
+[Watch all 13 animated graphs](examples/animated/README.md) · [Static previews](examples/showcase/README.md)
 
-![Fire chart showing seven days of contributions](examples/showcase/Fire.png)
+![Koi chart showing seven days of contributions](examples/animated/Koi.gif)
 
-Wave draws a smooth curve through the daily counts. Fire, Water, Mist, Flower, Moon, Sun, Thunder and Wind divide the period into up to seven consecutive intervals. Each interval displays its total. Size and glow scale with the square root of its share of the peak interval. Zero leaves the slot empty. System reduced-motion settings stop all animation.
+Wave draws a smooth curve through the daily counts. Kitsune, Koi, Spirit, Sigil, Fire, Water, Mist, Flower, Moon, Sun, Thunder and Wind divide the period into up to seven consecutive intervals. Each interval displays its total. Size and glow scale with the square root of its share of the peak interval. Zero leaves the slot empty. System reduced-motion settings stop animation in the component. GIF previews loop independently.
 
 ```tsx
 <DevGraph data={data} style="Water" theme="dark" ui="Square" font="JetBrains Mono Variable" />

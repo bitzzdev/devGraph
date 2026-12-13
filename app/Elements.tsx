@@ -1,5 +1,9 @@
 import type { Point } from "./DevGraph";
 export const inks = {
+  Kitsune: "#ff6748",
+  Koi: "#ff5477",
+  Spirit: "#31dcca",
+  Sigil: "#bc83ff",
   Fire: "#f34b22",
   Water: "#1188ed",
   Mist: "#8194ab",
@@ -14,6 +18,104 @@ export type ElementStyle = keyof typeof inks;
 function Emblem({ kind }: { kind: ElementStyle }) {
   const rays = Array.from({ length: 12 }, (_, i) => i);
   switch (kind) {
+    case "Kitsune":
+      return (
+        <g className="fox-mask">
+          <path d="M12 48Q6 26 8 4Q27 10 36 24Q50 19 64 24Q73 10 92 4Q94 26 88 48L94 65Q72 73 60 89Q50 99 40 89Q28 73 6 65Z" />
+          <g fill="var(--surface)">
+            {[0, 1].map((i) => (
+              <g
+                key={i}
+                transform={i ? "translate(100 0) scale(-1 1)" : undefined}
+              >
+                <path d="M15 15L29 27L17 37ZM13 60L35 66L26 67ZM24 72L40 70L34 76Z" />
+                <path className="mask-eye" d="M18 43Q36 46 43 60Q25 60 18 43" />
+              </g>
+            ))}
+            <path d="M50 26L56 37L50 49L44 37ZM43 77Q50 73 57 77L50 84Z" />
+          </g>
+        </g>
+      );
+    case "Koi":
+      return (
+        <g className="koi-swim">
+          <path d="M20 38Q12 6 43 9Q74 14 69 53Q68 68 50 79Q65 73 81 83Q65 85 60 96Q45 91 43 78Q66 51 33 45Z" />
+          <path
+            opacity=".72"
+            d="M29 35Q7 43 18 65L42 43M61 24Q82 22 86 43L63 38"
+          />
+          <path
+            fill="var(--surface)"
+            opacity=".8"
+            d="M23 34Q42 40 57 17L64 27Q55 44 36 45ZM54 52L69 44L68 55L56 62Z"
+          />
+          <circle cx="29" cy="24" r="4" fill="var(--surface)" />
+          <g
+            className="koi-bubbles"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+          >
+            <circle cx="10" cy="20" r="5" />
+            <circle cx="19" cy="8" r="3" />
+          </g>
+        </g>
+      );
+    case "Spirit":
+      return (
+        <g className="lantern-spirit">
+          <path d="M13 62Q7 28 42 22Q69 18 76 44Q78 72 95 50Q95 78 73 85Q58 91 41 80Q26 74 17 91Q12 81 13 62Z" />
+          <g fill="var(--surface)">
+            <ellipse cx="30" cy="51" rx="5" ry="8" />
+            <ellipse cx="57" cy="51" rx="5" ry="8" />
+            <path d="M38 59Q44 63 50 59Q44 72 38 59" />
+          </g>
+          <ellipse
+            className="halo"
+            cx="44"
+            cy="11"
+            rx="21"
+            ry="6"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="4"
+          />
+          <path
+            className="halo"
+            d="M84 10L87 21L97 24L87 27L84 38L81 27L71 24L81 21Z"
+          />
+        </g>
+      );
+    case "Sigil":
+      return (
+        <g>
+          <g
+            className="seal-ring"
+            stroke="currentColor"
+            fill="none"
+            strokeWidth="2"
+          >
+            <circle cx="50" cy="50" r="45" />
+            <circle cx="50" cy="50" r="34" />
+            {rays.map((i) => (
+              <path
+                key={i}
+                transform={"rotate(" + i * 30 + " 50 50)"}
+                d="M47 13L50 8L53 13"
+              />
+            ))}
+          </g>
+          <g className="seal-core">
+            <path
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="3"
+              d="M50 16L68 50L50 84L32 50ZM16 50L50 32L84 50L50 68Z"
+            />
+            <path d="M50 38L58 50L50 62L42 50Z" />
+          </g>
+        </g>
+      );
     case "Fire":
       return (
         <g className="flare">
