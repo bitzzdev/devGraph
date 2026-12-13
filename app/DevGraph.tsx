@@ -17,16 +17,15 @@ import {
   registerStyle,
   registerAnimation,
   type AnimationDef,
-  type AnimationMode,
   type StyleDef,
 } from "./registry";
-import { useCallback, useId, useState } from "react";
+import { useCallback, useId, useState, type ReactElement } from "react";
 
 export type Point = { date: string; value: number };
 
 /** Re-exported registry helpers so consumers can extend without touching DevGraph. */
 export { registerStyle, registerAnimation, buildStyleTree, buildAnimationTree };
-export type { StyleDef, AnimationDef, AnimationMode };
+export type { StyleDef, AnimationDef };
 
 export const styles = [
   "Area",
@@ -65,38 +64,9 @@ export const groups: Record<
 };
 export type Category = "All" | keyof typeof groups;
 
-export type Variant = "HD" | "Pixelated";
-export type Visibility = Partial<
-  Record<
-    | "categoryPicker"
-    | "stylePicker"
-    | "variantPicker"
-    | "animationModePicker"
-    | "animationPicker"
-    | "picker"
-    | "plot"
-    | "grid"
-    | "line"
-    | "fill"
-    | "series"
-    | "numbers"
-    | "labels"
-    | "legend"
-    | "markers"
-    | "tooltip"
-    | "cursor"
-    | "artwork"
-    | "baseline"
-    | "particles"
-    | "glow"
-    | "empty"
-    | "motion"
-    | boolean,
-    boolean
-  >
->;
-export type Part = keyof Visibility;
+export type AnimationMode = "Auto" | "StyleSpecific" | "Single" | "Off";
 
+export type Variant = "HD" | "Pixelated";
 export type Picker =
   | "categoryPicker"
   | "stylePicker"
@@ -104,7 +74,7 @@ export type Picker =
   | "animationModePicker"
   | "animationPicker";
 
-export const parts: readonly Part[] = [
+export const parts = [
   "categoryPicker",
   "stylePicker",
   "animationModePicker",
@@ -129,6 +99,8 @@ export const parts: readonly Part[] = [
   "empty",
   "motion",
 ] as const;
+export type Part = (typeof parts)[number];
+export type Visibility = Partial<Record<Part, boolean>>;
 
 export type Options = {
   category?: Category;
@@ -191,7 +163,7 @@ function Control({
 }: {
   key: Picker;
   label: string;
-  children: JSX.Element | null;
+  children: ReactElement | null;
   visible: Visibility;
   collapsed: Record<string, boolean>;
   setCollapsed: (path: string, value: boolean) => void;
@@ -337,7 +309,7 @@ export default function DevGraph({
   const control = (
     key: Picker,
     label: string,
-    children: JSX.Element | null,
+    children: React.ReactElement | null,
     width?: string | number,
   ) => (
     <Control

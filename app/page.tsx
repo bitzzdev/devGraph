@@ -289,7 +289,7 @@ export default function Page() {
                 animation,
                 onCategoryChange: setCategory,
                 onAnimationChange: setAnimation,
-                onAnimationModeChange: setAnimationMode,
+                onAnimationModeChange: (value: string) => setAnimationMode(value as AnimationMode),
                 variant,
                 onVariantChange: setVariant,
               }}

@@ -43,17 +43,39 @@ For fixed artwork use `visible={{ picker: false }}`. To keep the style menu and 
 
 Serpent eats counts from left to right. Sun combines the row and scatters the digits. The 16 elemental styles group data into up to seven intervals. Use Line or Calendar to preserve each daily value. Omit color for the native theme palette. Set visible.motion to false for a static graph. Respect the system reduced-motion preference. Consult docs/usage.md in the checkout or the portable skill's assets/usage.md for the full API.
 
-## Animation modes and pickers
+## Animation modes and tree selectors
 
-There are five dropdowns, each independently hideable: **Category**, **Graph style**, **Art variant**, **Animation mode** and **Animation**. Set any of them to false in `visible` (`categoryPicker`, `stylePicker`, `animationModePicker`, `animationPicker`, `variantPicker`) or hide all with `visible={{ picker: false }}`.
+The configuration UI uses searchable, collapsible tree selectors instead of flat dropdowns. There are five controls, each independently hideable, collapsible, configurable, and stretchable:
 
-- **Auto** — the animation follows the selected artwork style.
-- **Single** — shows the Animation dropdown; pick one effect (e.g. Serpent, Sun, Koi) and it stays applied across every artwork style — any animation adapts to any style.
+- **Category** — narrows artwork: `All`, `General`, `Anime/Demon Slayer`, `Anime/Original Anime`
+- **Graph style** — tree of `General/` and `Anime/<name>/` groups, alphabetical
+- **Art variant** — `HD` or `Pixelated`
+- **Animation mode** — `Style-specific` (default), `Single`, or `Off`
+- **Animation** — only shown in `Single` mode; pick one effect applied to all styles
+
+Set any control to false in `visible` (`categoryPicker`, `stylePicker`, `animationModePicker`, `animationPicker`, `variantPicker`) or hide all with `visible={{ picker: false }}`. Hidden controls preserve their values. Wrap controls with `pickerLayout="compact"` or `"stretch"`; set per-control width with `pickerWidths`.
+
+### Two animation modes
+
+- **Style-specific** (default, maps to `Auto`) — each visual style uses its own default animation, defined in the registry.
+- **Single** — all selected visual styles share one animation. Exposes an animation tree selector to choose which style's animation to use.
 - **Off** — stops motion.
 
-Control layout with `pickerLayout="compact"` (content-sized) or `"stretch"` (default, wraps and stretches). Set each dropdown's width with `pickerWidths`, e.g. `pickerWidths={{ categoryPicker: "12rem", stylePicker: 160 }}`.
+Animation logic is decoupled from visual rendering: `data-effect` drives the animation, `data-style` drives the visual. Any animation can be applied to any visual style without restrictions.
 
-**Category** narrows the artwork list: `All`, `General`, `Demon Slayer`, `Original Anime`. The exported `groups` map contains these three; categories without allowed artwork disappear.
+## Modular registry
+
+`app/registry.ts` exports `registerStyle`, `registerAnimation`, `registerCategory`, `buildStyleTree`, `buildAnimationTree`, `defaultAnimationForStyle`, and `effectForAnimation`. Future style, category, or animation additions register once and automatically appear in the tree-selector UI.
+
+Register a style:
+```ts
+registerStyle({ id: "Fire", label: "Fire", category: "Anime/Demon Slayer", defaultAnimation: "fire-burn", elemental: true });
+```
+
+Register an animation:
+```ts
+registerAnimation({ id: "fire-burn", label: "Fire · Burn", effect: "Fire" });
+```
 
 ## Color
 
@@ -66,8 +88,6 @@ All animation examples are in `examples/animated/README.md` (48 animated GIFs, H
 ## Verify
 
 Run the target's type check and production build. Exercise a populated period, an all-zero period, mobile width, both variants, and reduced motion. Confirm style changes preserve counts. For a custom control panel, check that hidden controls are absent and callback state updates. In the devGraph repo, run node examples/check.mjs against the running app. Report the files changed, validation performed and data source used.
-
-Use animationMode="Single" with animation="Serpent" to keep a chosen effect across styles. Auto follows the chart and Off stops motion. Category filters artwork only. Set visible.categoryPicker, stylePicker, variantPicker, animationModePicker and animationPicker individually. Consult the usage guide for allowed lists and picker widths.
 
 Preserve the bundled DPPL-1.0.txt and notices. Commercial use needs a separate paid license. For public repositories include these two credit lines in the README and document significant changes and their authors.
 

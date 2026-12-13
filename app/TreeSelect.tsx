@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState, type ReactElement } from "react";
 import { ChevronDown, ChevronUp, Search, X } from "lucide-react";
 
 export type TreeItem = {
@@ -82,7 +82,7 @@ function defaultRenderNode(
     >
       {hasChildren ? (
         <span style={{ marginRight: 6, fontSize: 11, lineHeight: 1 }}>
-          {isCollapsed ? "▸" : "▾"}
+          {collapsed ? "▸" : "▾"}
         </span>
       ) : (
         <span style={{ marginRight: 6, opacity: 0.45 }}>&nbsp;</span>
@@ -110,10 +110,10 @@ export function TreeSelect({
     collapsedProp,
   );
   const activeIndexRef = useRef(-1);
+  const listRef = useRef<HTMLDivElement>(null);
 
   // Flatten tree into renderable rows after search + collapse.
   const rows = useMemo(() => {
-    const out: { item: TreeItem; depth: number; path: string }[] = [];
     const q = (query ?? "").toLowerCase();
 
     function walk(
@@ -121,7 +121,9 @@ export function TreeSelect({
       depth: number,
       path: string,
       forceShow: boolean,
-    ) {
+    ): { item: TreeItem; depth: number; path: string }[] {
+      const rows: { item: TreeItem; depth: number; path: string }[] = [];
+
       list.forEach((item) => {
         const p = path ? `${path}/${item.value}` : item.value;
         const matchesQuery =
@@ -129,37 +131,41 @@ export function TreeSelect({
           item.value.toLowerCase().includes(q);
 
         let descendantMatched = false;
-        const childRows: { item: TreeItem; depth: number; path: string }[] =
+        let childRows: { item: TreeItem; depth: number; path: string }[] =
           [];
+
         if (item.children && item.children.length > 0) {
-          walk(item.children, depth + 1, p, forceShow || matchesQuery).forEach(
-            (r) => {
-              childRows.push(r);
-              if (
-                r.item.label.toLowerCase().includes(q) ||
-                r.item.value.toLowerCase().includes(q)
-              ) {
-                descendantMatched = true;
-              }
-            },
+          const recursiveResult = walk(
+            item.children,
+            depth + 1,
+            p,
+            forceShow || matchesQuery,
           );
+          descendantMatched = recursiveResult.some(
+            (r) =>
+              r.item.label.toLowerCase().includes(q) ||
+              r.item.value.toLowerCase().includes(q),
+          );
+          childRows = recursiveResult.filter((r) => r.depth === depth + 1);
         }
 
         const show = matchesQuery || forceShow || descendantMatched;
         if (!show) return;
 
-        out.push({ item, depth, path: p });
+        rows.push({ item, depth, path: p });
 
         const isFolder = item.children && item.children.length > 0;
         const isCollapsed = !!collapsed[p];
         if (isFolder && !isCollapsed && (matchesQuery || forceShow)) {
-          out.push(...childRows);
+          rows.push(...childRows);
         }
       });
+
+      return rows;
     }
 
-    walk(items, 0, "", false);
-    return out;
+    const result = walk(items, 0, "", false);
+    return result;
   }, [items, query, collapsed]);
 
   const toggleNode = useCallback((path: string) => {
@@ -320,7 +326,7 @@ export function TreeSelect({
         </div>
       )}
       <div
-        ref={useRef<HTMLUListElement>(null)}
+        ref={listRef}
         role="listbox"
         aria-label={ariaLabel}
         style={{
