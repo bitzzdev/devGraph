@@ -43,11 +43,29 @@ For fixed artwork use `visible={{ picker: false }}`. To keep the style menu and 
 
 Serpent eats counts from left to right. Sun combines the row and scatters the digits. The 16 elemental styles group data into up to seven intervals. Use Line or Calendar to preserve each daily value. Omit color for the native theme palette. Set visible.motion to false for a static graph. Respect the system reduced-motion preference. Consult docs/usage.md in the checkout or the portable skill's assets/usage.md for the full API.
 
+## Animation modes and pickers
+
+There are five dropdowns, each independently hideable: **Category**, **Graph style**, **Art variant**, **Animation mode** and **Animation**. Set any of them to false in `visible` (`categoryPicker`, `stylePicker`, `animationModePicker`, `animationPicker`, `variantPicker`) or hide all with `visible={{ picker: false }}`.
+
+- **Auto** — the animation follows the selected artwork style.
+- **Single** — shows the Animation dropdown; pick one effect (e.g. Serpent, Sun, Koi) and it stays applied across every artwork style — any animation adapts to any style.
+- **Off** — stops motion.
+
+Control layout with `pickerLayout="compact"` (content-sized) or `"stretch"` (default, wraps and stretches). Set each dropdown's width with `pickerWidths`, e.g. `pickerWidths={{ categoryPicker: "12rem", stylePicker: 160 }}`.
+
+**Category** narrows the artwork list: `All`, `General`, `Demon Slayer`, `Original Anime`. The exported `groups` map contains these three; categories without allowed artwork disappear.
+
+## Color
+
+Skip color variants — one color plus one B&W is enough. Omit `color` for each element's native palette. Use `"B&W"` (`#242629`) for monochrome; on dark backgrounds it renders as `#ededed`. Pass any hex to override.
+
+## Examples
+
+All animation examples are in `examples/animated/README.md` (48 animated GIFs, HD and Pixelated pairs) and `examples/showcase/README.md` (static previews). `docs/playground.md` documents example rendering and verification with Playwright.
+
 ## Verify
 
 Run the target's type check and production build. Exercise a populated period, an all-zero period, mobile width, both variants, and reduced motion. Confirm style changes preserve counts. For a custom control panel, check that hidden controls are absent and callback state updates. In the devGraph repo, run node examples/check.mjs against the running app. Report the files changed, validation performed and data source used.
-
-## Independent motion and licensing
 
 Use animationMode="Single" with animation="Serpent" to keep a chosen effect across styles. Auto follows the chart and Off stops motion. Category filters artwork only. Set visible.categoryPicker, stylePicker, variantPicker, animationModePicker and animationPicker individually. Consult the usage guide for allowed lists and picker widths.
 

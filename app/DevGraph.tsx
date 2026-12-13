@@ -8,8 +8,26 @@ import Elements, {
   inks,
   type ElementStyle,
 } from "./Elements";
-import { useId, useState } from "react";
+import { TreeSelect, type TreeItem } from "./TreeSelect";
+import {
+  buildStyleTree,
+  buildAnimationTree,
+  defaultAnimationForStyle,
+  effectForAnimation,
+  registerStyle,
+  registerAnimation,
+  type AnimationDef,
+  type AnimationMode,
+  type StyleDef,
+} from "./registry";
+import { useCallback, useId, useState } from "react";
+
 export type Point = { date: string; value: number };
+
+/** Re-exported registry helpers so consumers can extend without touching DevGraph. */
+export { registerStyle, registerAnimation, buildStyleTree, buildAnimationTree };
+export type { StyleDef, AnimationDef, AnimationMode };
+
 export const styles = [
   "Area",
   "Line",
@@ -22,6 +40,8 @@ export const styles = [
   ...(Object.keys(inks) as ElementStyle[]),
 ] as const;
 export type Style = (typeof styles)[number];
+
+/** Backward-compatible category list derived from the registry at import time. */
 export const groups: Record<
   "General" | "Demon Slayer" | "Original Anime",
   readonly Style[]
@@ -44,14 +64,47 @@ export const groups: Record<
   "Original Anime": ["Kitsune", "Koi", "Sigil", "Spirit"],
 };
 export type Category = "All" | keyof typeof groups;
-export type AnimationMode = "Auto" | "Single" | "Off";
-type Picker =
+
+export type Variant = "HD" | "Pixelated";
+export type Visibility = Partial<
+  Record<
+    | "categoryPicker"
+    | "stylePicker"
+    | "variantPicker"
+    | "animationModePicker"
+    | "animationPicker"
+    | "picker"
+    | "plot"
+    | "grid"
+    | "line"
+    | "fill"
+    | "series"
+    | "numbers"
+    | "labels"
+    | "legend"
+    | "markers"
+    | "tooltip"
+    | "cursor"
+    | "artwork"
+    | "baseline"
+    | "particles"
+    | "glow"
+    | "empty"
+    | "motion"
+    | boolean,
+    boolean
+  >
+>;
+export type Part = keyof Visibility;
+
+export type Picker =
   | "categoryPicker"
   | "stylePicker"
   | "variantPicker"
   | "animationModePicker"
   | "animationPicker";
-export const parts = [
+
+export const parts: readonly Part[] = [
   "categoryPicker",
   "stylePicker",
   "animationModePicker",
@@ -76,20 +129,18 @@ export const parts = [
   "empty",
   "motion",
 ] as const;
-export type Part = (typeof parts)[number];
-export type Visibility = Partial<Record<Part, boolean>>;
-export type Variant = "HD" | "Pixelated";
+
 export type Options = {
   category?: Category;
-  animationMode?: AnimationMode;
+  animationMode?: "Auto" | AnimationMode | "Off";
   animation?: Style;
   allowedAnimations?: readonly Style[];
   allowedVariants?: readonly Variant[];
-  allowedAnimationModes?: readonly AnimationMode[];
+  allowedAnimationModes?: readonly ("Auto" | AnimationMode | "Off")[];
   pickerLayout?: "compact" | "stretch";
   pickerWidths?: Partial<Record<Picker, string | number>>;
   onCategoryChange?: (value: Category) => void;
-  onAnimationModeChange?: (value: AnimationMode) => void;
+  onAnimationModeChange?: (value: string) => void;
   onAnimationChange?: (value: Style) => void;
   variant?: Variant;
   onVariantChange?: (variant: Variant) => void;
@@ -104,12 +155,14 @@ export type Options = {
   ui?: "Rounded" | "Square";
   font?: string;
 };
+
 const fmt = (date: string) =>
   new Date(date).toLocaleDateString("en-US", {
     month: "short",
     day: "numeric",
     timeZone: "UTC",
   });
+
 function useChoice<T extends string>(initial: T, notify?: (value: T) => void) {
   const [choice, set] = useState(initial);
   const [last, remember] = useState(initial);
@@ -125,13 +178,87 @@ function useChoice<T extends string>(initial: T, notify?: (value: T) => void) {
     },
   ] as const;
 }
+
+/** A single configuration control, independently collapsible and hideable. */
+function Control({
+  key,
+  label,
+  children,
+  visible,
+  collapsed,
+  setCollapsed,
+  width,
+}: {
+  key: Picker;
+  label: string;
+  children: JSX.Element | null;
+  visible: Visibility;
+  collapsed: Record<string, boolean>;
+  setCollapsed: (path: string, value: boolean) => void;
+  width?: string | number;
+}) {
+  const hidden = visible.picker === false || visible[key] === false;
+  if (hidden) return null;
+  const isCollapsed = !!collapsed[key];
+  return (
+    <div
+      className="dg-control"
+      style={{
+        flexBasis: typeof width === 'number' ? width + 'px' : width,
+        minWidth: 0,
+        display: "flex",
+        flexDirection: "column",
+        gap: 4,
+        marginBottom: 10,
+      }}
+    >
+      <button
+        type="button"
+        aria-pressed={!isCollapsed}
+        aria-label={`${label} ${isCollapsed ? "expand" : "collapse"}`}
+        onClick={() => setCollapsed(key, !isCollapsed)}
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          width: "100%",
+          padding: 6,
+          fontSize: 12,
+          fontWeight: 600,
+          color: "var(--muted)",
+          background: "transparent",
+          border: "none",
+          borderRadius: 6,
+          cursor: "pointer",
+          textAlign: "left",
+        }}
+      >
+        <span>{label}</span>
+        <span style={{ fontSize: 10, opacity: 0.6 }}>
+          {isCollapsed ? "expand" : "collapse"}
+        </span>
+      </button>
+      <div
+        style={{
+          display: isCollapsed ? "none" : "flex",
+          flexDirection: "column",
+          gap: 4,
+          width: "100%",
+        }}
+      >
+        {children}
+      </div>
+    </div>
+  );
+}
+
 export default function DevGraph({
   category = "All",
   animationMode = "Auto",
   animation = "Serpent",
   allowedAnimations = styles,
   allowedVariants = ["HD", "Pixelated"],
-  allowedAnimationModes = ["Auto", "Single", "Off"],
+  allowedAnimationModes = ["Auto", "StyleSpecific", "Single", "Off"],
   onCategoryChange,
   onAnimationChange,
   onAnimationModeChange,
@@ -151,8 +278,15 @@ export default function DevGraph({
   const [art, setArt] = useChoice(variant, onVariantChange);
   const [selection, select] = useChoice(style, onStyleChange);
   const [filter, setFilter] = useChoice(category, onCategoryChange);
-  const [motion, setMotion] = useChoice(animationMode, onAnimationModeChange);
+  const [motion, setMotion] = useChoice(
+    animationMode as "Auto" | AnimationMode | "Off",
+    onAnimationModeChange as (v: string) => void,
+  );
   const [single, setSingle] = useChoice(animation, onAnimationChange);
+  const [controlCollapsed, setControlCollapsed] = useState<Record<string, boolean>>(
+    {},
+  );
+
   const categories: Category[] = [
     "All",
     ...(Object.keys(groups) as (keyof typeof groups)[]).filter((c) =>
@@ -166,92 +300,199 @@ export default function DevGraph({
       : groups[active].filter((x) => allowedStyles.includes(x));
   const current = choices.includes(selection) ? selection : choices[0];
   const mode = allowedVariants.includes(art) ? art : allowedVariants[0];
-  const action = allowedAnimationModes.includes(motion)
-    ? motion
-    : (allowedAnimationModes[0] ?? "Off");
+
+  const normalizedMode: AnimationMode =
+    motion === "Auto" ? "StyleSpecific" : (motion as AnimationMode);
+  const allowedModes = allowedAnimationModes.map((m) =>
+    m === "Auto" ? "StyleSpecific" : m,
+  ) as readonly AnimationMode[];
+  const action = allowedModes.includes(normalizedMode)
+    ? normalizedMode
+    : (allowedModes[0] ?? "StyleSpecific");
+
   const selected = allowedAnimations.includes(single)
     ? single
     : allowedAnimations[0];
+
   if (!current || !mode) return null;
-  const effect = action === "Single" ? selected : current;
-  function picker<T extends string>(
+
+  /** Resolve the animation effect applied to the chart. */
+  let effect: string;
+  if (action === "Off") {
+    effect = "none";
+  } else if (action === "Single") {
+    effect = effectForAnimation(defaultAnimationForStyle(selected));
+  } else {
+    // Style-specific: each visual style uses its own default animation.
+    effect = effectForAnimation(defaultAnimationForStyle(current));
+  }
+
+  /** Build the style tree for the picker (General/ and Anime/<name>/ groups). */
+  const styleTree = buildStyleTree(allowedStyles);
+
+  /** Build the animation tree from the registry (always all animations). */
+  const animationTree = buildAnimationTree();
+
+  /** Collapsible control helper bound to this instance's collapse state. */
+  const control = (
     key: Picker,
     label: string,
-    value: T,
-    items: readonly T[],
-    change: (v: T) => void,
-    grouped = false,
-  ) {
-    if (visible.picker === false || visible[key] === false) return null;
-    const options = (names: readonly string[]) =>
-      names.map((name) => <option key={name}>{name}</option>);
-    return (
-      <div className="dg-field" style={{ flexBasis: pickerWidths[key] }}>
-        <span>{label}</span>
-        <select
-          className="dg-picker"
-          aria-label={label}
-          value={value}
-          onChange={(e) => change(e.target.value as T)}
-        >
-          {grouped
-            ? Object.entries(groups).map(([name, list]) => {
-                const matches = list.filter((x) =>
-                  (items as readonly string[]).includes(x),
-                );
-                return matches.length ? (
-                  <optgroup key={name} label={name}>
-                    {options(matches)}
-                  </optgroup>
-                ) : null;
-              })
-            : options(items)}
-        </select>
-      </div>
-    );
-  }
+    children: JSX.Element | null,
+    width?: string | number,
+  ) => (
+    <Control
+      key={key}
+      label={label}
+      children={children}
+      visible={visible}
+      collapsed={controlCollapsed}
+      setCollapsed={(p, v) =>
+        setControlCollapsed((c) => ({ ...c, [p]: v }))
+      }
+      width={width}
+    />
+  );
+
   const overlay =
     !(current in inks) &&
     (effect === "Sun" || effect === "Serpent") &&
     props.data.some((p) => p.value);
   const ink = props.color ?? inks[current as ElementStyle] ?? "#059669";
+
   return (
     <div
       className="devgraph"
       data-theme={theme}
-      data-motion={visible.motion !== false && action !== "Off" && !!effect}
-      data-effect={effect ?? current}
-      data-adapted={effect !== current}
+      data-motion={
+        visible.motion !== false && action !== "Off" && !!effect
+      }
+      data-effect={effect}
       data-style={current}
       data-variant={mode}
       data-ui={ui}
+      data-animation-mode={action}
       style={{ fontFamily: font + ",monospace" }}
     >
       <div className="dg-selects" data-layout={pickerLayout}>
-        {picker("categoryPicker", "Category", active, categories, (c) => {
-          setFilter(c);
-          if (c !== "All" && !groups[c].includes(current))
-            select(groups[c].find((x) => allowedStyles.includes(x))!);
-        })}
-        {picker("stylePicker", "Graph style", current, choices, select, true)}
-        {picker("variantPicker", "Art variant", mode, allowedVariants, setArt)}
-        {picker(
+        {control(
+          "categoryPicker",
+          "Category",
+          <div style={{ width: "100%" }}>
+            <TreeSelect
+              value={active}
+              onChange={(c) => {
+                setFilter(c as Category);
+                onCategoryChange?.(c as Category);
+                if (c !== "All" && !groups[c as keyof typeof groups].includes(current)) {
+                  const next = groups[c as keyof typeof groups].find((x) =>
+                    allowedStyles.includes(x),
+                  );
+                  if (next) {
+                    select(next);
+                    onStyleChange?.(next);
+                  }
+                }
+              }}
+              items={[
+                { value: "All", label: "All styles" },
+                ...buildStyleTree(allowedStyles).map((g) => ({
+                  value: g.value,
+                  label: g.label,
+                  children: g.children?.map((s) => ({
+                    value: s.value,
+                    label: s.label,
+                  })),
+                })),
+              ] as readonly TreeItem[]}
+              ariaLabel="Chart category"
+              width={pickerWidths.categoryPicker}
+            />
+          </div>,
+          pickerWidths.categoryPicker,
+        )}
+        {control(
+          "stylePicker",
+          "Graph style",
+          <div style={{ width: "100%" }}>
+            <TreeSelect
+              value={current}
+              onChange={(v) => {
+                select(v as Style);
+                onStyleChange?.(v as Style);
+              }}
+              items={styleTree}
+              ariaLabel="Graph style"
+              width={pickerWidths.stylePicker}
+            />
+          </div>,
+          pickerWidths.stylePicker,
+        )}
+        {control(
+          "variantPicker",
+          "Art variant",
+          <div style={{ width: "100%" }}>
+            <select
+              className="dg-picker"
+              aria-label="Art variant"
+              value={mode}
+              onChange={(e) => setArt(e.target.value as Variant)}
+              style={{ width: "100%" }}
+            >
+              {allowedVariants.map((v) => (
+                <option key={v} value={v}>
+                  {v}
+                </option>
+              ))}
+            </select>
+          </div>,
+          pickerWidths.variantPicker,
+        )}
+        {control(
           "animationModePicker",
           "Animation mode",
-          action,
-          allowedAnimationModes,
-          setMotion,
+          <div style={{ width: "100%" }}>
+            <select
+              className="dg-picker"
+              aria-label="Animation mode"
+              value={motion}
+              onChange={(e) => {
+                setMotion(e.target.value as "Auto" | AnimationMode | "Off");
+                onAnimationModeChange?.(e.target.value);
+              }}
+              style={{ width: "100%" }}
+            >
+              {allowedAnimationModes.map((m) => {
+                const label =
+                  m === "Auto" ? "Style-specific (Auto)" : m;
+                return (
+                  <option key={m} value={m}>
+                    {label}
+                  </option>
+                );
+              })}
+            </select>
+          </div>,
+          pickerWidths.animationModePicker,
         )}
-        {action === "Single" &&
-          selected &&
-          picker(
+        {action === "Single" && (
+          control(
             "animationPicker",
-            "Animation",
-            selected,
-            allowedAnimations,
-            setSingle,
-            true,
-          )}
+            "Shared animation",
+            <div style={{ width: "100%" }}>
+              <TreeSelect
+                value={selected}
+                onChange={(v) => {
+                  setSingle(v as Style);
+                  onAnimationChange?.(v as Style);
+                }}
+                items={animationTree}
+                ariaLabel="Shared animation"
+                width={pickerWidths.animationPicker}
+              />
+            </div>,
+            pickerWidths.animationPicker,
+          )
+        )}
       </div>
       {visible.plot !== false && (
         <div
@@ -261,12 +502,14 @@ export default function DevGraph({
           <div className={overlay ? "dg-content" : undefined}>
             <Plot
               key={current + mode + effect + action}
-              animation={effect}
+              animation={effect === "none" ? undefined : (effect as Style)}
               variant={mode}
               {...props}
               style={current}
               visible={visible}
-              color={theme === "dark" && ink === "#242629" ? "#ededed" : ink}
+              color={
+                theme === "dark" && ink === "#242629" ? "#ededed" : ink
+              }
             />
           </div>
           {overlay &&
@@ -285,6 +528,7 @@ export default function DevGraph({
     </div>
   );
 }
+
 function Plot({
   animation,
   data,
@@ -310,7 +554,7 @@ function Plot({
     max = Math.max(...data.map((p) => p.value)),
     step = Math.ceil(max / 4),
     top = step * 4;
-  const groups = Array.from({ length: 7 }, (_, i) =>
+  const chartGroups = Array.from({ length: 7 }, (_, i) =>
     data.slice(Math.floor((i * n) / 7), Math.floor(((i + 1) * n) / 7)),
   ).filter((g) => g.length);
   if (style in inks)
@@ -407,7 +651,7 @@ function Plot({
   }
   const candle = style === "Candles",
     bar = style === "Bars",
-    m = candle ? groups.length : n;
+    m = candle ? chartGroups.length : n;
   const x = (i: number) =>
       bar || candle || m === 1 ? ((i + 0.5) / m) * 1000 : (i / (m - 1)) * 1000,
     y = (v: number) => 200 - (v / top) * 200;
@@ -444,7 +688,8 @@ function Plot({
           .join(" ")
       : "";
   const h = hover !== undefined && hover < m ? hover : undefined;
-  const label = (i: number) => fmt((candle ? groups[i][0] : data[i]).date);
+  const label = (i: number) =>
+    fmt((candle ? chartGroups[i][0] : data[i]).date);
   return (
     <div
       style={{
@@ -516,7 +761,7 @@ function Plot({
           <pattern
             id={gradient + "-levels"}
             width="6"
-            height="6"
+            height="5"
             patternUnits="userSpaceOnUse"
           >
             <rect width="6" height="5" fill={color} />
@@ -536,7 +781,6 @@ function Plot({
             )}
             {v.line !== false && (
               <>
-                {" "}
                 <path
                   d={wave}
                   fill="none"
@@ -596,7 +840,7 @@ function Plot({
         )}
         {series &&
           (candle
-            ? groups.map((g, i) => {
+            ? chartGroups.map((g, i) => {
                 const v = g.map((p) => p.value),
                   a = y(v[0]),
                   b = y(v[v.length - 1]);
@@ -650,7 +894,7 @@ function Plot({
                     x={x(i) - 5}
                     y={y(p.value) - 5}
                     width={10}
-                    height={10}
+                    height="10"
                     rx={pixel ? 0 : 5}
                     fill={color}
                     stroke="var(--surface)"
@@ -698,10 +942,10 @@ function Plot({
           {candle
             ? "O/H/L/C " +
               [
-                groups[h][0].value,
-                Math.max(...groups[h].map((p) => p.value)),
-                Math.min(...groups[h].map((p) => p.value)),
-                groups[h].at(-1)?.value,
+                chartGroups[h][0].value,
+                Math.max(...chartGroups[h].map((p) => p.value)),
+                Math.min(...chartGroups[h].map((p) => p.value)),
+                chartGroups[h].at(-1)?.value,
               ].join("/")
             : data[h].value + " commits"}
         </div>
