@@ -39,11 +39,47 @@ try {
         assert.equal(await p.locator(".stage svg").count(), 7);
     }
   }
+  const picker = p.getByRole("combobox", { name: "Graph style" });
+  assert.equal(await picker.locator("option").count(), 24);
+  await picker.selectOption("Fire");
+  assert.equal(await p.locator(".devgraph").getAttribute("data-style"), "Fire");
+  assert.equal(await p.locator(".dg-line").count(), 7);
+  const tracks = () =>
+    p
+      .locator(".devgraph")
+      .evaluate((node) =>
+        node.getAnimations({ subtree: true }).map((a) => a.animationName),
+      );
+  for (const effect of ["dg-ash", "dg-burn", "dg-fuse"])
+    assert.ok((await tracks()).includes(effect));
+  await picker.selectOption("Wind");
+  assert.ok((await tracks()).includes("dg-blow"));
+  await p.getByText("Visible graph parts").click();
+  const hide = async (name) =>
+    p.getByRole("checkbox", { name, exact: true }).uncheck();
+  for (const [part, selector] of Object.entries({
+    artwork: ".stage",
+    numbers: ".dg-total",
+    labels: ".dg-date",
+    baseline: ".dg-line",
+    particles: ".dg-motes",
+    picker: ".dg-picker",
+    plot: ".elements",
+  })) {
+    await hide(part);
+    assert.equal(await p.locator(selector).count(), 0);
+  }
+  await click("Reset");
+  await hide("motion");
+  assert.equal((await tracks()).length, 0);
+  await click("Reset");
   await p.emulateMedia({ reducedMotion: "reduce" });
   assert.equal(await p.evaluate(() => document.getAnimations().length), 0);
   await click("Light");
   await click("Rounded UI");
+  await hide("picker");
   await click("Get code");
+  assert.ok((await p.locator("pre").innerText()).includes('"picker":false'));
   assert.match(await p.locator("pre").innerText(), /JetBrains Mono Variable/);
 } finally {
   await browser.close();

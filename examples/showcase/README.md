@@ -53,3 +53,19 @@ Static frames from the Square UI in dark mode. Each column in the elemental view
 ## Sigil
 
 ![Sigil](Sigil.png)
+
+## Serpent
+
+![Serpent](Serpent.png)
+
+## Insect
+
+![Insect](Insect.png)
+
+## Stone
+
+![Stone](Stone.png)
+
+## Sound
+
+![Sound](Sound.png)
