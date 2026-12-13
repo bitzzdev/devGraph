@@ -5,6 +5,10 @@ import {
   Ghost,
   Drama,
   Orbit,
+  Worm,
+  Bug,
+  Mountain,
+  AudioLines,
   Waves,
   Flame,
   Droplets,
@@ -32,7 +36,7 @@ import {
   Database,
   X,
 } from "lucide-react";
-import DevGraph, { Style } from "./DevGraph";
+import DevGraph, { Style, parts, type Visibility } from "./DevGraph";
 import { inks, type ElementStyle } from "./Elements";
 const charts = {
   Area: ChartArea,
@@ -55,6 +59,10 @@ const charts = {
   Koi: Fish,
   Spirit: Ghost,
   Sigil: Orbit,
+  Serpent: Worm,
+  Insect: Bug,
+  Stone: Mountain,
+  Sound: AudioLines,
 };
 const colors = {
   Emerald: "#059669",
@@ -66,6 +74,17 @@ const colors = {
 };
 type Repo = { name: string; counts: Record<string, number>; error?: boolean };
 export default function Page() {
+  const [visible, showPart] = useState<Visibility>({});
+  function choose(name: Style) {
+    change(name);
+    paint(inks[name as ElementStyle] ?? colors.Emerald);
+  }
+  const [summary, setSummary] = useState({
+    metric: true,
+    total: true,
+    period: true,
+    ranges: true,
+  });
   const [theme, setTheme] = useState<"dark" | "light">("light"),
     [ui, setUi] = useState<"Rounded" | "Square">("Rounded"),
     [font, setFont] = useState("Paper Mono");
@@ -128,6 +147,7 @@ export default function Page() {
   theme="${theme}"
   ui="${ui}"
   font="${font}"
+  visible={${JSON.stringify(visible)}}
 />`;
   return (
     <div
@@ -215,15 +235,15 @@ export default function Page() {
         <article>
           <section>
             <div>
-              <div className="metric">
+              <div hidden={!summary.metric} className="metric">
                 <GitCommitHorizontal /> Total commits
               </div>
               <div className="number">
-                {now ? total.toLocaleString("en-US") : "—"}{" "}
-                <small>last {count} days</small>
+                {summary.total && (now ? total.toLocaleString("en-US") : "—")}{" "}
+                <small hidden={!summary.period}>last {count} days</small>
               </div>
             </div>
-            <div className="ranges">
+            <div hidden={!summary.ranges} className="ranges">
               {[7, 30, 90, 365].map((r) => (
                 <button
                   key={r}
@@ -239,7 +259,18 @@ export default function Page() {
           {failed || repo?.error ? (
             <p>Git history unavailable. Check the configured repository.</p>
           ) : now ? (
-            <DevGraph {...{ style, color, data, theme, ui, font }} />
+            <DevGraph
+              {...{
+                style,
+                color,
+                data,
+                theme,
+                ui,
+                font,
+                visible,
+                onStyleChange: choose,
+              }}
+            />
           ) : (
             <div className="empty">Loading activity…</div>
           )}
@@ -253,16 +284,47 @@ export default function Page() {
               <CodeXml /> Get code
             </button>
           </section>
+          <details className="dg-options">
+            <summary>Visible graph parts</summary>
+            <div>
+              {parts.map((part) => (
+                <label key={part}>
+                  <input
+                    type="checkbox"
+                    checked={visible[part] !== false}
+                    onChange={(e) =>
+                      showPart({ ...visible, [part]: e.target.checked })
+                    }
+                  />
+                  {part}
+                </label>
+              ))}
+              <button onClick={() => showPart({})}>Reset</button>
+            </div>
+          </details>
+          <details className="dg-options">
+            <summary>Playground summary</summary>
+            <div>
+              {Object.entries(summary).map(([name, value]) => (
+                <label key={name}>
+                  <input
+                    type="checkbox"
+                    checked={value}
+                    onChange={(e) =>
+                      setSummary({ ...summary, [name]: e.target.checked })
+                    }
+                  />
+                  {name}
+                </label>
+              ))}
+            </div>
+          </details>
           <h3>Graph style</h3>
           <div className="tiles">
             {Object.entries(charts).map(([name, Icon]) => (
               <button
                 key={name}
-                onClick={() => {
-                  change(name as Style);
-                  const ink = inks[name as ElementStyle];
-                  if (ink) paint(ink);
-                }}
+                onClick={() => choose(name as Style)}
                 aria-pressed={style === name}
               >
                 <Icon />

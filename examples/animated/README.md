@@ -53,3 +53,19 @@ Public contributions by @bitzzzdev, December 7–13, 2026. Each loop shows one c
 ## Sigil
 
 ![Sigil contribution graph](Sigil.gif)
+
+## Serpent
+
+![Serpent contribution graph](Serpent.gif)
+
+## Insect
+
+![Insect contribution graph](Insect.gif)
+
+## Stone
+
+![Stone contribution graph](Stone.gif)
+
+## Sound
+
+![Sound contribution graph](Sound.gif)
