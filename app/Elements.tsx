@@ -1,5 +1,10 @@
-import type { Point } from "./DevGraph";
+import type { CSSProperties } from "react";
+import type { Point, Visibility } from "./DevGraph";
 export const inks = {
+  Serpent: "#22bb76",
+  Insect: "#b379fa",
+  Stone: "#b08966",
+  Sound: "#f24ba0",
   Kitsune: "#ff6748",
   Koi: "#ff5477",
   Spirit: "#31dcca",
@@ -18,6 +23,69 @@ export type ElementStyle = keyof typeof inks;
 function Emblem({ kind }: { kind: ElementStyle }) {
   const rays = Array.from({ length: 12 }, (_, i) => i);
   switch (kind) {
+    case "Serpent":
+      return (
+        <g className="dg-coil">
+          <path
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="13"
+            strokeLinecap="round"
+            d="M14 87C95 88 95 60 44 61S8 27 55 30"
+          />
+          <path d="M42 30Q51 4 87 25L95 35Q75 52 42 30Z" />
+          <circle cx="74" cy="26" r="3.5" fill="var(--surface)" />
+          <path d="M91 34L100 32L96 36L100 40Z" />
+        </g>
+      );
+    case "Insect":
+      return (
+        <g>
+          {[1, -1].map((k) => (
+            <g key={k} transform={"translate(50 50) scale(" + k + " 1)"}>
+              <g className="dg-wing">
+                <path d="M0 4Q-7 -30 -46 -40Q-49 -5 -24 0Q-49 23 -21 39Q-5 32 0 4" />
+                <path
+                  fill="var(--surface)"
+                  opacity=".65"
+                  d="M-7 -4L-38 -30L-28 -8ZM-9 8L-30 15L-21 29Z"
+                />
+              </g>
+            </g>
+          ))}
+          <path d="M48 42L36 21L50 35L64 21L52 42L54 59L50 77L46 59Z" />
+        </g>
+      );
+    case "Stone":
+      return (
+        <g className="dg-stone">
+          <path d="M4 68L15 29L51 8L87 26L97 66L62 91L28 87Z" />
+          <path
+            d="M15 29L51 41L87 26M51 41L62 91M4 68L51 41L97 66"
+            fill="none"
+            stroke="var(--surface)"
+            strokeWidth="4"
+          />
+          <path opacity=".42" fill="var(--surface)" d="M51 41L87 26L97 66Z" />
+        </g>
+      );
+    case "Sound":
+      return (
+        <g>
+          {[28, 52, 76, 96, 76, 52, 28].map((h, i) => (
+            <rect
+              key={i}
+              className="dg-beat"
+              x={5 + 13 * i}
+              y={50 - h / 2}
+              width="10"
+              height={h}
+              rx="5"
+              style={{ animationDelay: -i * 0.13 + "s" }}
+            />
+          ))}
+        </g>
+      );
     case "Kitsune":
       return (
         <g className="fox-mask">
@@ -208,13 +276,18 @@ function Emblem({ kind }: { kind: ElementStyle }) {
       return <path className="bolt" d="M54 4H87L59 38H84L25 98L42 56H15Z" />;
   }
 }
+const raysForDust = Array.from({ length: 12 }, (_, i) => i);
 export default function Elements({
   data,
   kind,
   color,
   format,
+  visible: v = {},
+  hiddenIntervals = [],
 }: {
   data: Point[];
+  visible?: Visibility;
+  hiddenIntervals?: readonly number[];
   kind: ElementStyle;
   color: string;
   format: (date: string) => string;
@@ -233,38 +306,88 @@ export default function Elements({
   return (
     <div className="elements" style={{ color }}>
       {bins.map(({ start, end, total }, i) => {
+        if (hiddenIntervals.includes(i)) return null;
         const power = Math.sqrt(total / peak);
         return (
-          <div key={i} title={start + " – " + end + " · " + total}>
-            <div className="stage">
-              {total > 0 && (
-                <svg
-                  aria-hidden
-                  viewBox="0 0 100 100"
-                  fill="currentColor"
-                  style={{
-                    width: 24 + 72 * power + "%",
-                    opacity: 0.45 + 0.55 * power,
-                    filter:
-                      "drop-shadow(0 0 " +
-                      power * 8 +
-                      "px color-mix(in srgb,currentColor 45%,transparent))",
-                    animationDelay: -i * 0.3 + "s",
-                  }}
-                >
-                  <Emblem kind={kind} />
-                </svg>
+          <div
+            key={i}
+            className={total ? "dg-active" : undefined}
+            style={
+              {
+                "--phase": -i * 0.24 + "s",
+                "--ink-effect": color,
+              } as CSSProperties
+            }
+            title={
+              v.tooltip === false
+                ? undefined
+                : start + " – " + end + " · " + total
+            }
+          >
+            {v.series !== false && v.artwork !== false && (
+              <div className="stage">
+                {total > 0 && (
+                  <svg
+                    aria-hidden
+                    viewBox="0 0 100 100"
+                    fill="currentColor"
+                    style={{
+                      width: 24 + 72 * power + "%",
+                      opacity: 0.45 + 0.55 * power,
+                      filter:
+                        v.glow === false
+                          ? "none"
+                          : "drop-shadow(0 0 " +
+                            power * 8 +
+                            "px color-mix(in srgb,currentColor 45%,transparent))",
+                      animationDelay: -i * 0.3 + "s",
+                    }}
+                  >
+                    <Emblem kind={kind} />
+                  </svg>
+                )}
+              </div>
+            )}
+            {v.baseline !== false && <div className="dg-line" />}
+            {v.numbers !== false && (
+              <b className="dg-total">
+                {String(total)
+                  .split("")
+                  .map((digit, j) => (
+                    <i key={j} style={{ "--digit": j } as CSSProperties}>
+                      {digit}
+                    </i>
+                  ))}
+              </b>
+            )}
+            {total > 0 &&
+              v.particles !== false &&
+              (kind === "Fire" || kind === "Wind") && (
+                <div aria-hidden className="dg-motes">
+                  {raysForDust.map((j) => (
+                    <i
+                      key={j}
+                      style={
+                        {
+                          "--dx": (j % 2 ? 1 : -1) * (6 + j * 3) + "px",
+                          "--dy": -16 - ((j * 17) % 49) + "px",
+                          "--lag": j * 0.045 + "s",
+                        } as CSSProperties
+                      }
+                    />
+                  ))}
+                </div>
               )}
-            </div>
-            <b>{total}</b>
-            <span>
-              {start}
-              {start !== end && (
-                <>
-                  <br />– {end}
-                </>
-              )}
-            </span>
+            {v.labels !== false && (
+              <span className="dg-date">
+                {start}
+                {start !== end && (
+                  <>
+                    <br />– {end}
+                  </>
+                )}
+              </span>
+            )}
           </div>
         );
       })}

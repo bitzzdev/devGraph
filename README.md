@@ -1,52 +1,60 @@
 # devGraph
 
-[Browse Playwright screenshots for @bitzzzdev](examples/README.md)
+Plot daily Git activity in React with 24 chart styles. Use the built-in dropdown to switch styles without reloading, or hide it for a fixed chart.
 
-![GitHub contributions for @bitzzzdev](examples/area/30d-emerald.png)
+[Usage and props](docs/usage.md) · [Run the playground](docs/playground.md) · [17 animated examples](examples/animated/README.md) · [Static previews](examples/showcase/README.md)
 
-Run npm ci and npm run dev with Node 24 and Git. Open http://localhost:3000.
+![Fire consumes and restores the counts for seven days of public contributions](examples/animated/Fire.gif)
 
-Install @fontsource-variable/jetbrains-mono and copy app/{DevGraph.tsx,Elements.tsx,graph.css,PaperMono-Variable.woff2,PaperMono-OFL.txt} together. Pass daily UTC records in ascending order, including zero days.
+## Add a graph to your app
+
+Install the font dependency in your React or Next.js project.
+
+```sh
+npm install @fontsource-variable/jetbrains-mono
+```
+
+Copy [DevGraph.tsx](app/DevGraph.tsx), [Elements.tsx](app/Elements.tsx), [graph.css](app/graph.css), [PaperMono-Variable.woff2](app/PaperMono-Variable.woff2) and [its license](app/PaperMono-OFL.txt) into the same folder. Put this example beside them.
 
 ```tsx
 import DevGraph from "./DevGraph"
 
-const data = [
-  { date: "2026-12-11", value: 4 },
-  { date: "2026-12-12", value: 0 },
-  { date: "2026-12-13", value: 8 }
-]
 export default function Activity() {
-  return <DevGraph data={data} style="Line" color="#242629" />
+  return (
+    <DevGraph
+      data={[
+        { date: "2026-12-07", value: 20 },
+        { date: "2026-12-08", value: 69 },
+        { date: "2026-12-09", value: 0 },
+        { date: "2026-12-10", value: 1 },
+        { date: "2026-12-11", value: 2 },
+        { date: "2026-12-12", value: 23 },
+        { date: "2026-12-13", value: 1 }
+      ]}
+      style="Fire"
+      allowedStyles={["Fire", "Wind", "Serpent", "Insect", "Stone", "Sound"]}
+      theme="dark"
+      ui="Square"
+    />
+  )
 }
 ```
 
-Use fixed props or React state for instant updates. Area, Line, Bars and Dots show daily counts. Pie groups by weekday. Candles show first, high, low and last daily counts over up to seven intervals. Hollow bodies indicate declines. Calendar uses Sunday-first weeks. Choose black or gray for monochrome.
+The component works with supplied records. No Git server or access token is needed in the browser. To read local checkouts from GitHub, GitLab, GitBucket, Bitbucket or another Git provider, see [repository setup](docs/playground.md).
 
-## Connect repositories
+## Breathing-inspired examples
 
-Select a checkout instead of sample data in the dropdown. The default is the current directory. To add sources set this in .env.local and restart Next.js.
+| Style | What moves |
+| --- | --- |
+| [Fire](examples/animated/Fire.gif) | The line burns away. Digits turn to ash and grow back. |
+| [Wind](examples/animated/Wind.gif) | Gusts carry the line, counts and dates sideways before they return. |
+| [Serpent](examples/animated/Serpent.gif) | A coiled serpent sways above rising totals. |
+| [Insect](examples/animated/Insect.gif) | Butterfly wings fold and open over each interval. |
+| [Stone](examples/animated/Stone.gif) | Faceted rocks and digits strike the baseline. |
+| [Sound](examples/animated/Sound.gif) | Equalizer bars pulse above the counts. |
 
-```
-GRAPH_REPOS='["/srv/git/frontend","/srv/git/backend"]'
-```
+The live component respects reduced motion. GIFs loop independently. [View still images](examples/showcase/README.md) for a motion-free gallery.
 
-The Node server reads Git history reachable from HEAD by UTC committer date including merges. Use full clones from GitHub, GitLab, GitBucket, Bitbucket or any Git server. This keeps credentials outside the component. Sync checkouts separately. Fetch alone does not advance a checked-out branch. The playground polls every minute.
+## Contributing
 
-The endpoint exposes checkout names and daily counts to anyone with access to the app. Only configure activity suitable for that audience. For static hosting pass data directly.
-
-## Wave and elements
-
-[Watch all 13 animated graphs](examples/animated/README.md) · [Static previews](examples/showcase/README.md)
-
-![Koi chart showing seven days of contributions](examples/animated/Koi.gif)
-
-Wave draws a smooth curve through the daily counts. Kitsune, Koi, Spirit, Sigil, Fire, Water, Mist, Flower, Moon, Sun, Thunder and Wind divide the period into up to seven consecutive intervals. Each interval displays its total. Size and glow scale with the square root of its share of the peak interval. Zero leaves the slot empty. System reduced-motion settings stop animation in the component. GIF previews loop independently.
-
-```tsx
-<DevGraph data={data} style="Water" theme="dark" ui="Square" font="JetBrains Mono Variable" />
-```
-
-The defaults are light, Rounded and Paper Mono. The font prop accepts any loaded CSS family. Paper Mono ships under the SIL Open Font License in app/PaperMono-OFL.txt. JetBrains Mono loads locally through Fontsource. Each element has a default color that can be overridden with the color prop.
-
-With the app running and Playwright Chromium installed, run `node examples/check.mjs` for responsive layout and motion checks.
+Start changes on a branch from dev. Include a small data example and run the [build and browser checks](docs/playground.md#verification) before opening a pull request.

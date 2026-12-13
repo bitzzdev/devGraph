@@ -4,19 +4,47 @@ import "./graph.css";
 import Elements, { inks, type ElementStyle } from "./Elements";
 import { useId, useState } from "react";
 export type Point = { date: string; value: number };
-export type Style =
-  | "Area"
-  | "Line"
-  | "Bars"
-  | "Candles"
-  | "Pie"
-  | "Calendar"
-  | "Dots"
-  | "Wave"
-  | ElementStyle;
+export const styles = [
+  "Area",
+  "Line",
+  "Bars",
+  "Candles",
+  "Pie",
+  "Calendar",
+  "Dots",
+  "Wave",
+  ...(Object.keys(inks) as ElementStyle[]),
+] as const;
+export type Style = (typeof styles)[number];
+export const parts = [
+  "picker",
+  "plot",
+  "grid",
+  "line",
+  "fill",
+  "series",
+  "numbers",
+  "labels",
+  "legend",
+  "markers",
+  "tooltip",
+  "cursor",
+  "artwork",
+  "baseline",
+  "particles",
+  "glow",
+  "empty",
+  "motion",
+] as const;
+export type Part = (typeof parts)[number];
+export type Visibility = Partial<Record<Part, boolean>>;
 export type Options = {
   data: Point[];
   style?: Style;
+  allowedStyles?: readonly Style[];
+  onStyleChange?: (style: Style) => void;
+  visible?: Visibility;
+  hiddenIntervals?: readonly number[];
   color?: string;
   theme?: "light" | "dark";
   ui?: "Rounded" | "Square";
@@ -32,28 +60,75 @@ export default function DevGraph({
   theme = "light",
   ui = "Rounded",
   font = "Paper Mono",
+  style = "Area",
+  onStyleChange,
+  allowedStyles = styles,
+  visible = {},
   ...props
 }: Options) {
-  const ink = props.color ?? inks[props.style as ElementStyle] ?? "#059669";
+  const [selection, setSelection] = useState(style);
+  const [previous, setPrevious] = useState(style);
+  if (previous !== style) {
+    setPrevious(style);
+    setSelection(style);
+  }
+  const current = allowedStyles.includes(selection)
+    ? selection
+    : allowedStyles[0];
+  if (!current) return null;
+  const ink = props.color ?? inks[current as ElementStyle] ?? "#059669";
   return (
     <div
       className="devgraph"
       data-theme={theme}
+      data-motion={visible.motion !== false}
+      data-style={current}
       data-ui={ui}
       style={{ fontFamily: font + ",monospace" }}
     >
-      <Plot
-        {...props}
-        color={theme === "dark" && ink === "#242629" ? "#ededed" : ink}
-      />
+      {visible.picker !== false && (
+        <select
+          className="dg-picker"
+          aria-label="Graph style"
+          value={current}
+          onChange={(e) => {
+            const next = e.target.value as Style;
+            setSelection(next);
+            onStyleChange?.(next);
+          }}
+        >
+          {allowedStyles.map((s) => (
+            <option key={s}>{s}</option>
+          ))}
+        </select>
+      )}
+      {visible.plot !== false && (
+        <Plot
+          key={current}
+          {...props}
+          style={current}
+          visible={visible}
+          color={theme === "dark" && ink === "#242629" ? "#ededed" : ink}
+        />
+      )}
     </div>
   );
 }
-function Plot({ data, style = "Area", color = "#0ca474" }: Options) {
+function Plot({
+  data,
+  visible: v = {},
+  hiddenIntervals,
+  style = "Area",
+  color = "#0ca474",
+}: Options) {
   const [hover, set] = useState<number>();
+  const series = v.series !== false;
+  const tooltips = v.tooltip !== false;
   const gradient = useId();
   if (!data.length || !data.some((p) => p.value))
-    return <div className="empty">No commits in this period</div>;
+    return v.empty === false ? null : (
+      <div className="empty">No commits in this period</div>
+    );
   const n = data.length,
     max = Math.max(...data.map((p) => p.value)),
     step = Math.ceil(max / 4),
@@ -68,6 +143,8 @@ function Plot({ data, style = "Area", color = "#0ca474" }: Options) {
         kind={style as ElementStyle}
         color={color}
         format={fmt}
+        visible={v}
+        hiddenIntervals={hiddenIntervals}
       />
     );
   const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -81,7 +158,10 @@ function Plot({ data, style = "Area", color = "#0ca474" }: Options) {
     let angle = 0;
     return (
       <div className="pie">
-        <svg viewBox="-105 -105 210 210">
+        <svg
+          style={{ display: series ? undefined : "none" }}
+          viewBox="-105 -105 210 210"
+        >
           {sums.map((v, i) => {
             const a = angle,
               b = (angle += (v / sums.reduce((x, y) => x + y)) * 6.28318);
@@ -93,37 +173,42 @@ function Plot({ data, style = "Area", color = "#0ca474" }: Options) {
                 stroke="var(--surface)"
                 d={`M0 0L${100 * Math.cos(a)} ${100 * Math.sin(a)}A100 100 0 ${b - a > Math.PI ? 1 : 0} 1 ${100 * Math.cos(b)} ${100 * Math.sin(b)}Z`}
               >
-                <title>{days[i] + " · " + v}</title>
+                {tooltips && <title>{days[i] + " · " + v}</title>}
               </path>
             );
           })}
         </svg>
-        <div>
-          {days.map((d, i) => (
-            <div key={d}>
-              <b style={{ color, opacity: 1 - i * 0.12 }}>●</b> {d} {sums[i]}
-            </div>
-          ))}
-        </div>
+        {v.legend !== false && (
+          <div>
+            {days.map((d, i) => (
+              <div key={d}>
+                <b style={{ color, opacity: 1 - i * 0.12 }}>●</b>{" "}
+                {v.labels !== false && d} {v.numbers !== false && sums[i]}
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     );
   }
   if (style === "Calendar") {
     const offset = new Date(data[0].date).getUTCDay();
     return (
-      <div className="calendar">
-        {days.map((d) => (
-          <small key={d}>{d}</small>
-        ))}
+      <div
+        className="calendar"
+        style={v.labels === false ? { gridTemplateColumns: "none" } : undefined}
+      >
+        {v.labels !== false && days.map((d) => <small key={d}>{d}</small>)}
         {Array.from({ length: offset }, (_, i) => (
           <span key={i} />
         ))}
         {data.map((p) => (
           <i
             key={p.date}
-            title={fmt(p.date) + " · " + p.value}
+            title={tooltips ? fmt(p.date) + " · " + p.value : undefined}
             style={{
               background: color,
+              visibility: series ? "visible" : "hidden",
               opacity: 0.07 + (0.93 * p.value) / max,
             }}
           />
@@ -180,7 +265,7 @@ function Plot({ data, style = "Area", color = "#0ca474" }: Options) {
             position: "absolute",
             top: i * 50,
             width: "100%",
-            borderTop: "1px dashed var(--rule)",
+            borderTop: v.grid === false ? "none" : "1px dashed var(--rule)",
           }}
         >
           <span
@@ -191,7 +276,7 @@ function Plot({ data, style = "Area", color = "#0ca474" }: Options) {
               color: "var(--muted)",
             }}
           >
-            {top - step * i}
+            {v.numbers !== false && top - step * i}
           </span>
         </div>
       ))}
@@ -225,88 +310,105 @@ function Plot({ data, style = "Area", color = "#0ca474" }: Options) {
             <stop offset="100%" stopColor={color} stopOpacity=".015" />
           </linearGradient>
         </defs>
-        {wave && (
+        {series && wave && (
           <>
-            <path d={wave + " L1000 200H0Z"} fill={"url(#" + gradient + ")"} />
-            <path
-              d={wave}
-              fill="none"
-              stroke={color}
-              strokeWidth={3}
-              vectorEffect="non-scaling-stroke"
-            />
-            <path
-              className="ripple"
-              d={wave}
-              fill="none"
-              stroke="white"
-              strokeOpacity=".65"
-              strokeWidth="1.5"
-              strokeDasharray="6 34"
-            />
+            {v.fill !== false && (
+              <path
+                d={wave + " L1000 200H0Z"}
+                fill={"url(#" + gradient + ")"}
+              />
+            )}
+            {v.line !== false && (
+              <>
+                {" "}
+                <path
+                  d={wave}
+                  fill="none"
+                  stroke={color}
+                  strokeWidth={3}
+                  vectorEffect="non-scaling-stroke"
+                />
+                <path
+                  style={{
+                    display: v.particles === false ? "none" : undefined,
+                  }}
+                  className="ripple"
+                  d={wave}
+                  fill="none"
+                  stroke="white"
+                  strokeOpacity=".65"
+                  strokeWidth="1.5"
+                  strokeDasharray="6 34"
+                />
+              </>
+            )}
           </>
         )}
-        {style === "Area" && (
+        {series && v.fill !== false && style === "Area" && (
           <polygon
             points={"0,200 " + line + " 1000,200"}
             fill={"url(#" + gradient + ")"}
           />
         )}
-        {(style === "Area" || style === "Line") && (
-          <polyline
-            points={line}
-            stroke={color}
-            fill="none"
-            strokeWidth="2.7"
-            strokeLinejoin="round"
-            vectorEffect="non-scaling-stroke"
-          />
-        )}
-        {candle
-          ? groups.map((g, i) => {
-              const v = g.map((p) => p.value),
-                a = y(v[0]),
-                b = y(v[v.length - 1]);
-              return (
-                <g key={i} stroke={color}>
-                  <title>{v.join(", ")}</title>
-                  <path
-                    d={`M${x(i)} ${y(Math.max(...v))}V${y(Math.min(...v))}`}
-                  />
+        {series &&
+          v.line !== false &&
+          (style === "Area" || style === "Line") && (
+            <polyline
+              points={line}
+              stroke={color}
+              fill="none"
+              strokeWidth="2.7"
+              strokeLinejoin="round"
+              vectorEffect="non-scaling-stroke"
+            />
+          )}
+        {series &&
+          (candle
+            ? groups.map((g, i) => {
+                const v = g.map((p) => p.value),
+                  a = y(v[0]),
+                  b = y(v[v.length - 1]);
+                return (
+                  <g key={i} stroke={color}>
+                    {tooltips && <title>{v.join(", ")}</title>}
+                    <path
+                      d={`M${x(i)} ${y(Math.max(...v))}V${y(Math.min(...v))}`}
+                    />
+                    <rect
+                      x={x(i) - 24}
+                      width="48"
+                      y={Math.min(a, b)}
+                      height={Math.max(2, Math.abs(a - b))}
+                      fill={a >= b ? color : "var(--surface)"}
+                    />
+                  </g>
+                );
+              })
+            : data.map((p, i) =>
+                bar ? (
                   <rect
-                    x={x(i) - 24}
-                    width="48"
-                    y={Math.min(a, b)}
-                    height={Math.max(2, Math.abs(a - b))}
-                    fill={a >= b ? color : "var(--surface)"}
+                    key={i}
+                    x={x(i) - 330 / n}
+                    width={660 / n}
+                    y={y(p.value)}
+                    height={200 - y(p.value)}
+                    rx="2"
+                    fill={color}
                   />
-                </g>
-              );
-            })
-          : data.map((p, i) =>
-              bar ? (
-                <rect
-                  key={i}
-                  x={x(i) - 330 / n}
-                  width={660 / n}
-                  y={y(p.value)}
-                  height={200 - y(p.value)}
-                  rx="2"
-                  fill={color}
-                />
-              ) : style === "Dots" || i === h || i === n - 1 ? (
-                <circle
-                  key={i}
-                  cx={x(i)}
-                  cy={y(p.value)}
-                  r="4.6"
-                  fill={color}
-                  stroke="var(--surface)"
-                  strokeWidth="2"
-                />
-              ) : null,
-            )}
-        {h !== undefined && (
+                ) : style === "Dots" ||
+                  (v.markers !== false && (i === h || i === n - 1)) ? (
+                  <circle
+                    key={i}
+                    cx={x(i)}
+                    cy={y(p.value)}
+                    r="4.6"
+                    fill={color}
+                    stroke="var(--surface)"
+                    strokeWidth="2"
+                  />
+                ) : null,
+              ))}
+        {v.cursor !== false && h !== undefined && (
           <path
             d={"M" + x(h) + " 0v200"}
             stroke={color}
@@ -317,7 +419,7 @@ function Plot({ data, style = "Area", color = "#0ca474" }: Options) {
       <div
         className="axis"
         style={{
-          display: "flex",
+          display: v.labels === false ? "none" : "flex",
           justifyContent: "space-between",
           marginTop: 12,
           color: "var(--muted)",
@@ -329,7 +431,7 @@ function Plot({ data, style = "Area", color = "#0ca474" }: Options) {
           </span>
         ))}
       </div>
-      {h !== undefined && (
+      {tooltips && h !== undefined && (
         <div
           style={{
             position: "absolute",
