@@ -44,9 +44,9 @@ try {
   const variant = p.getByRole("combobox", { name: "Art variant" });
   await p.setViewportSize({ width: 1200, height: 950 });
   const effects = new Set();
-  for (const style of (await picker.locator("option").allTextContents()).slice(
-    8,
-  )) {
+  const allStyles = await picker.locator("option").allTextContents();
+  const classic = allStyles.slice(0, 8);
+  for (const style of allStyles) {
     await picker.selectOption(style);
     for (const mode of ["HD", "Pixelated"]) {
       await variant.selectOption(mode);
@@ -55,6 +55,27 @@ try {
         mode,
       );
       const pixel = mode === "Pixelated";
+      assert.ok(
+        await p
+          .locator(".devgraph")
+          .evaluate((node) => node.getAnimations({ subtree: true }).length > 0),
+        style + " should animate",
+      );
+      if (classic.includes(style)) {
+        const rendered = await p.locator(".devgraph").evaluate((node) => {
+          const plot = node.querySelector(".dg-cartesian");
+          if (plot)
+            return plot.getAttribute("shape-rendering") === "crispEdges";
+          const day = node.querySelector(".calendar i");
+          if (day) return getComputedStyle(day).boxShadow !== "none";
+          return node
+            .querySelector(".dg-slice")
+            .getAttribute("d")
+            .includes("h8v8");
+        });
+        assert.equal(rendered, pixel, style + " " + mode);
+        continue;
+      }
       assert.equal(
         await p.locator(".stage svg").first().getAttribute("viewBox"),
         pixel ? "0 0 16 16" : "-6 -6 112 112",
@@ -84,19 +105,41 @@ try {
         assert.equal((await sample(5700)).filter((w) => w > 1).length, 7);
       }
       if (style === "Sun") {
-        await sample(2250);
-        assert.equal(await p.locator(".dg-shock").count(), 7);
+        await sample(2450);
+        const centers = await p.locator(".dg-total").evaluateAll((nodes) =>
+          nodes.map((node) => {
+            const box = node.getBoundingClientRect();
+            return box.x + box.width / 2;
+          }),
+        );
+        assert.ok(
+          Math.max(...centers) - Math.min(...centers) < 5,
+          "Counts converge",
+        );
+        await sample(3000);
+        assert.ok(
+          await p
+            .locator(".dg-star")
+            .evaluate((el) => Number(getComputedStyle(el).opacity) > 0.9),
+        );
+        await sample(3380);
         const offset = await p
           .locator(".dg-total i")
           .first()
           .evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m42);
         assert.ok(offset < -30);
+        await sample(5400);
+        assert.ok(
+          await p
+            .locator(".dg-star")
+            .evaluate((el) => Number(getComputedStyle(el).opacity) === 0),
+        );
       }
     }
   }
   assert.equal(effects.size, 16);
   await picker.selectOption("Area");
-  assert.equal(await variant.count(), 0);
+  assert.equal(await variant.count(), 1);
   await picker.selectOption("Fire");
   assert.equal(await variant.inputValue(), "Pixelated");
   await variant.selectOption("HD");
@@ -133,6 +176,10 @@ try {
   assert.equal((await tracks()).length, 0);
   await click("Reset");
   await p.emulateMedia({ reducedMotion: "reduce" });
+  for (const style of allStyles) {
+    await picker.selectOption(style);
+    assert.equal((await tracks()).length, 0, style + " reduced motion");
+  }
   assert.equal(await p.evaluate(() => document.getAnimations().length), 0);
   await click("Light");
   await click("Rounded UI");

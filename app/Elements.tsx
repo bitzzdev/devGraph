@@ -397,6 +397,74 @@ function Emblem({ kind }: { kind: ElementStyle }) {
       );
   }
 }
+function SolarBurst({
+  pixel,
+  particles,
+}: {
+  pixel: boolean;
+  particles: boolean;
+}) {
+  return (
+    <aside aria-hidden className="dg-solar">
+      {particles && (
+        <>
+          <svg
+            className="dg-blast"
+            viewBox="-100 -100 200 200"
+            fill="currentColor"
+          >
+            {Array.from({ length: 40 }, (_, i) => (
+              <g key={i} transform={"rotate(" + i * 9 + ")"}>
+                <path
+                  opacity={0.35 + (i % 4) * 0.2}
+                  d={
+                    pixel
+                      ? "M-1 14h2v" + (12 + (i % 5) * 9) + "h-2Z"
+                      : "M0 6L1 22L0 " + (40 + (i % 5) * 11) + "L-1 22Z"
+                  }
+                />
+                <rect
+                  x="-1"
+                  y={50 + (i % 7) * 6}
+                  width={pixel ? 3 : 1.5}
+                  height={pixel ? 3 : 1.5}
+                />
+              </g>
+            ))}
+          </svg>
+          <i className="dg-orbit-ring" />
+          <i className="dg-orbit-ring dg-echo" />
+          <i className="dg-lens" />
+        </>
+      )}
+      <svg
+        className="dg-star"
+        viewBox={pixel ? "0 0 16 16" : "-4 -4 108 108"}
+        fill="currentColor"
+      >
+        {pixel ? (
+          <Sprite kind="Sun" />
+        ) : (
+          <>
+            <Emblem kind="Sun" />
+            <circle cx="50" cy="50" r="19" fill="var(--gleam)" />
+          </>
+        )}
+      </svg>
+    </aside>
+  );
+}
+
+// The traveling sprite and per-column reaction run on the same timeline.
+function Passage({ kind, pixel }: { kind: ElementStyle; pixel: boolean }) {
+  return (
+    <aside className="dg-pass" aria-hidden>
+      <svg viewBox={pixel ? "0 0 16 16" : "0 0 100 100"} fill="currentColor">
+        {pixel ? <Sprite kind={kind} /> : <Emblem kind={kind} />}
+      </svg>
+    </aside>
+  );
+}
 const raysForDust = Array.from({ length: 12 }, (_, i) => i);
 export default function Elements({
   data,
@@ -429,18 +497,28 @@ export default function Elements({
   });
   const shown = bins.filter((_, i) => !hiddenIntervals.includes(i));
   const peak = Math.max(...bins.map((b) => b.total), 1);
+  const artwork = v.artwork !== false && v.series !== false;
+  const scene = artwork && shown.some((bin) => bin.total > 0);
   return (
-    <div className="dg-scroll">
+    <div
+      className="dg-scroll"
+      data-artwork={artwork}
+      data-glow={v.glow !== false}
+    >
       <div className="elements" style={{ color }}>
         {shown.map(({ start, end, total }, i) => {
           const power = Math.sqrt(total / peak);
+          const slot = (i + 0.5) / shown.length;
+          const center = (shown.length - 1) / 2 - i;
           return (
             <div
               key={i}
               className={total || kind === "Serpent" ? "dg-active" : undefined}
               style={
                 {
-                  "--phase": kind === "Sun" ? "0s" : -i * 0.24 + "s",
+                  "--phase": kind === "Sun" ? "0s" : slot * 2.5 - 1.3 - 5 + "s",
+                  "--center": center,
+                  "--arc": (i % 2 ? 1 : -1) * (16 + power * 32) + "px",
                   "--bite": ((i + 0.5) / shown.length) * 3.6 + "s",
                   "--slot": (i + 0.5) / shown.length,
 
@@ -453,7 +531,7 @@ export default function Elements({
                   : start + " – " + end + " · " + total
               }
             >
-              {v.series !== false && v.artwork !== false && (
+              {artwork && (
                 <div className="stage">
                   {total > 0 && (
                     <svg
@@ -469,7 +547,8 @@ export default function Elements({
                             : "drop-shadow(0 0 " +
                               power * 8 +
                               "px color-mix(in srgb,currentColor 45%,transparent))",
-                        animationDelay: -i * 0.3 + "s",
+                        animationDelay:
+                          kind === "Stone" ? undefined : -i * 0.3 + "s",
                       }}
                     >
                       {pixel ? (
@@ -552,12 +631,6 @@ export default function Elements({
                     ))}
                   </div>
                 )}
-              {kind === "Sun" && total > 0 && v.particles !== false && (
-                <div aria-hidden className="dg-shock">
-                  <i />
-                  <i />
-                </div>
-              )}
               {v.labels !== false && (
                 <span className="dg-date">
                   {start}
@@ -571,6 +644,13 @@ export default function Elements({
             </div>
           );
         })}
+        {scene && kind === "Sun" && (
+          <SolarBurst pixel={pixel} particles={v.particles !== false} />
+        )}
+        {scene &&
+          kind !== "Sun" &&
+          kind !== "Serpent" &&
+          v.particles !== false && <Passage kind={kind} pixel={pixel} />}
         {kind === "Serpent" &&
           shown.length > 0 &&
           v.artwork !== false &&

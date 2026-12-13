@@ -63,7 +63,7 @@ The module exports the types `Variant`, `Options`, `Point`, `Style`, `Visibility
 | --- | --- | --- |
 | data | Required | Array of date and value records |
 | style | Area | Initial style, also responds to prop changes |
-| variant | HD | HD or Pixelated for the 16 elemental styles. Switching to a conventional chart hides this control and preserves the choice. |
+| variant | HD | HD or Pixelated for all 24 styles. The selection persists when switching charts. |
 | onVariantChange | Unset | Receives the selected variant from the art dropdown. |
 | allowedStyles | All styles | Ordered array of unique style names |
 | onStyleChange | Unset | Receives the selected style name |
@@ -81,7 +81,7 @@ Set any of these keys to false inside `visible`. Each option affects only the st
 | Key | What it controls |
 | --- | --- |
 | picker | Show or hide both dropdowns |
-| variantPicker | Show the art dropdown when the picker is enabled and the style supports variants |
+| variantPicker | Show the art dropdown when the picker is enabled |
 | plot | Entire chart below the picker |
 | series | Main data marks, including elemental artwork |
 | line, fill | Curve or line stroke and area shading |
@@ -113,6 +113,10 @@ For an artwork-only view, hide the text, baseline, hover details and picker.
 - Pie groups values by weekday. Candles show the first, highest, lowest and last daily values in up to seven intervals. A hollow body indicates a decline.
 - Fire, Wind, Mist, Water, Flower, Moon, Sun, Thunder, Serpent, Insect, Stone, Sound, Kitsune, Koi, Spirit and Sigil split the array into up to seven consecutive intervals. For seven days each symbol represents one day. For longer ranges, interval lengths can differ by one day. Size and HD glow scale with the square root of the interval total divided by the peak total. A zero count gets no symbol. Serpent still visits that position. Animation never changes the underlying values.
 
+## Standard chart animations
+
+Line, Area and Wave trace the curve. Bars and Candles light up in chronological order, Pie highlights one weekday at a time, and Dots and Calendar pulse across the data. HD uses continuous edges. Pixelated draws stair steps, patterned fills, segmented columns, square dots, a tiled pie and beveled calendar cells. The pixel grid approximates visual positions. The underlying counts and hover values stay exact.
+
 ## Elemental animations
 
 ```tsx
@@ -126,7 +130,7 @@ Set `variant="Pixelated"` for sprites and block digits. In a client component, p
 | Style | Interaction with the counts |
 | --- | --- |
 | Serpent | A segmented snake eats the lines and counts from left to right. The row refills after the tail passes. |
-| Sun | The suns collapse, then a shock wave throws the digits in opposite directions. |
+| Sun | Active symbols and counts merge into a single star. The core contracts, releases a ring of light and scatters the digits before they settle back into place. |
 | Fire | The baseline burns away and digits rise as ash before regenerating. |
 | Wind | Gusts sweep numbers sideways and return them from the opposite edge. |
 | Water | Numbers sink beneath the line and bob back up with bubbles. |
