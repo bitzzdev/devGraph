@@ -7,14 +7,14 @@ const browser = await chromium.launch({
 });
 try {
   const page = await browser.newPage({
-    viewport: { width: 1210, height: 820 },
+    viewport: { width: 1210, height: 1040 },
     reducedMotion: "no-preference",
   });
   const base = new URL(
     "/examples",
     process.env.BASE_URL || "http://localhost:3000",
   );
-  await page.goto(base + "?effect=Fire");
+  await page.goto(base + "?effect=All");
   const charts = await page
     .getByLabel("Chart", { exact: true })
     .locator("option")
@@ -45,13 +45,28 @@ try {
         });
         assert.ok(
           await pair
-            .locator(".dg-scroll")
+            .locator(".dg-scroll,.calendar")
             .evaluateAll((nodes) =>
               nodes.every((n) => n.scrollWidth <= n.clientWidth + 1),
             ),
           file + " clipped",
         );
-        await animate(pair, file);
+        const frame = page.locator(".gallery-frame");
+        await page.waitForFunction(
+          () =>
+            document.querySelectorAll('.gallery-panel [aria-selected="true"]')
+              .length === 3,
+        );
+        await page.evaluate(() => document.fonts.ready);
+        await page.evaluate(
+          () =>
+            new Promise((resolve) =>
+              requestAnimationFrame(() =>
+                requestAnimationFrame(() => resolve(null)),
+              ),
+            ),
+        );
+        await animate(frame, file);
       }
     }
   }

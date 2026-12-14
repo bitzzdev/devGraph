@@ -2207,3 +2207,13 @@
   height: auto;
   box-sizing: border-box;
 }
+.devgraph[data-ui="Square"] .dg-control * {
+  border-radius: 0 !important;
+}
+.devgraph[data-theme="dark"] .dg-treeselect [aria-selected="true"] {
+  color: #63efc4 !important;
+  background: #0b302c !important;
+}
+.devgraph .dg-treeselect [role="listbox"] > div {
+  flex-shrink: 0;
+}

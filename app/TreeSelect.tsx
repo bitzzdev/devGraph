@@ -1,6 +1,7 @@
 "use client";
 import {
   useCallback,
+  useEffect,
   useMemo,
   useRef,
   useState,
@@ -249,6 +250,16 @@ export function TreeSelect({
     [query, rows, toggleNode, selectItem, isCollapsed],
   );
 
+  useEffect(() => {
+    const list = listRef.current;
+    const selected = list?.querySelector('[aria-selected="true"]');
+    if (!list || !selected || query) return;
+    const item = selected.getBoundingClientRect();
+    list.scrollTop +=
+      item.top -
+      list.getBoundingClientRect().top -
+      (list.clientHeight - item.height) / 2;
+  }, [value, query]);
   const handleFocus = () => setFocused(true);
   const handleBlur = () => setFocused(false);
 

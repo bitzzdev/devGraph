@@ -9,7 +9,7 @@ export default async function Examples({
   return (
     <Gallery
       chart={String(params.chart ?? "Fire")}
-      effect={String(params.effect ?? "All")}
+      effect={String(params.effect ?? params.chart ?? "Fire")}
       variant={String(params.variant ?? "HD")}
     />
   );

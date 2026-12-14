@@ -31,11 +31,11 @@
   opacity: 1;
   display: block;
   margin-top: 6px;
-  background: white;
+  background: #0a0a0e;
   color: inherit;
   padding: 10px;
   font: inherit;
-  border: 1px solid #bec6ce;
+  border: 1px solid #303037;
   height: auto;
 }
 .gallery h2 {
@@ -45,16 +45,16 @@
 .gallery-pair {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 535px), 1fr));
-  gap: 16px;
-  margin-bottom: 16px;
+  gap: 12px;
+  margin-bottom: 0;
   content-visibility: auto;
   contain-intrinsic-height: auto 350px;
 }
 .gallery figure {
   margin: 0;
   min-width: 0;
-  background: white;
-  border: 1px solid #dee3e9;
+  background: #0a0a0e;
+  border: 1px solid #303037;
   padding: 16px;
   overflow: hidden;
 }
@@ -64,9 +64,109 @@
   gap: 8px;
   flex-wrap: wrap;
   padding-bottom: 14px;
-  border-bottom: 1px solid #e5e7ea;
+  border-bottom: 1px solid #303037;
   font-weight: 600;
 }
 .gallery [data-palette="BW"] {
   filter: grayscale(1);
+}
+body:has(.gallery) {
+  background: #060609;
+  color: #eeeef4;
+  color-scheme: dark;
+}
+.gallery p,
+.gallery small {
+  color: #b1b1be;
+}
+.gallery .compare {
+  color: #60dcba;
+  display: inline-block;
+  margin-bottom: 20px;
+}
+.gallery-frame {
+  background: #060609;
+}
+.gallery-panel {
+  padding: 8px 16px 6px;
+  border: 1px solid #303037;
+  background: #0a0a0e;
+  margin-bottom: 12px;
+}
+.gallery-panel .dg-treeselect [role="listbox"] {
+  height: 204px;
+}
+.gallery-panel .dg-treeselect [role="treeitem"] {
+  min-height: 29px;
+}
+.gallery-panel .dg-control > button span:last-child {
+  font-size: 0 !important;
+}
+.gallery-panel .dg-control > button span:last-child:after {
+  content: "−";
+  font-size: 14px;
+}
+.gallery-panel
+  .dg-control
+  > button[aria-expanded="false"]
+  span:last-child:after {
+  content: "+";
+}
+.gallery-panel .dg-control > button {
+  white-space: nowrap;
+}
+.gallery-panel .dg-control {
+  min-width: 135px !important;
+}
+.gallery-panel .dg-control:has(.dg-treeselect) {
+  min-width: 188px !important;
+}
+.gallery-panel .dg-control:has([aria-label="Animation mode"]) {
+  min-width: 181px !important;
+}
+.gallery-panel [role="treeitem"] {
+  justify-content: flex-start;
+}
+.gallery-panel [role="treeitem"] + span {
+  display: none;
+}
+.gallery-panel [role="treeitem"][aria-expanded] {
+  color: #abb5c5 !important;
+  font-weight: bold;
+}
+@media (min-width: 970px) {
+  .gallery-panel .dg-selects {
+    display: grid;
+    grid-template-columns: 1fr 1.28fr 1fr 1.4fr;
+    grid-template-rows: auto 1fr;
+    column-gap: 18px;
+    row-gap: 0;
+  }
+  .gallery-panel .dg-control:has(.dg-treeselect) {
+    grid-row: 1/3;
+  }
+  .gallery-panel .dg-control:has([aria-label="Animation"]) {
+    grid-column: 4;
+  }
+  .gallery-panel .dg-control:has([aria-label="Animation mode"]) {
+    grid-column: 3;
+    grid-row: 2;
+  }
+  .gallery-panel .dg-control:has([aria-label="Art variant"]) {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  .gallery-panel .dg-control:has([aria-label="Animation mode"]):after {
+    content: "@bitzzzdev   /   GitHub";
+    color: #abb5c5;
+    font-size: 12px;
+    line-height: 24px;
+    border-top: 1px solid #303037;
+    margin-top: auto;
+    padding-top: 10px;
+  }
+}
+.gallery .devgraph .calendar {
+  grid-auto-columns: minmax(6px, 1fr);
+  gap: 2px;
 }

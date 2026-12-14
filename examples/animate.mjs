@@ -53,7 +53,7 @@ export async function animate(card, path) {
       "-filter_complex_threads",
       "1",
       "-filter_complex",
-      "scale=960:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=128[p];[b][p]paletteuse=dither=none",
+      "scale=1138:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=128[p];[b][p]paletteuse=dither=none",
       "-loop",
       "0",
       path,

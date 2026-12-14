@@ -1,6 +1,6 @@
 # devGraph animation examples
 
-Each GIF pairs blue with black and white. The [snapshot](bitzzzdev.json) comes from [@bitzzzdev’s public GitHub contributions](https://github.com/bitzzzdev) through December 13, 2026. Calendar uses 365 days. The other charts use the last 30. Contributions include activity beyond commits.
+Every GIF includes the expanded tree selectors and square dark interface. One set of controls drives both the blue and monochrome charts. The [snapshot](bitzzzdev.json) comes from [@bitzzzdev’s public GitHub contributions](https://github.com/bitzzzdev) through December 13, 2026. Calendar uses 365 days. The other charts use the last 30. Contributions include activity beyond commits.
 
 ## Browse every combination
 
@@ -12,7 +12,7 @@ npm run build
 npm start
 ```
 
-Open [the local gallery](http://localhost:3000/examples). Choose a chart and art variant to compare all animations, or select an effect to isolate it. The URL preserves the selection. Try [Calendar with Serpent](http://localhost:3000/examples?chart=Calendar&effect=Serpent&variant=Pixelated) or [Koi with Sun](http://localhost:3000/examples?chart=Koi&effect=Sun&variant=HD).
+Open [the local gallery](http://localhost:3000/examples). Search the graph style tree and select an animation from any category. Choose HD or Pixelated, then switch between Single, style-specific motion and Off. Use **Compare all animations** to browse every effect on one chart. Select a chart title to return to the full controls. Try [Calendar with Serpent](http://localhost:3000/examples?chart=Calendar&effect=Serpent&variant=Pixelated) or [Koi with Sun](http://localhost:3000/examples?chart=Koi&effect=Sun&variant=HD).
 
 The live gallery renders 24 charts × 24 animations × 2 art variants × 2 palettes. The files below show the 48 matching chart and effect pairs, each with both palettes. The live component honors reduced motion. GIFs loop independently.
 
@@ -52,39 +52,150 @@ Use the case-sensitive chart names below for CHART and EFFECT. Omit EFFECT to fo
 
 ## General
 
-| Chart | HD | Pixelated |
-| --- | --- | --- |
-| Area | ![Area HD in blue and B&W](gallery/Area-Area-HD.gif) | ![Area Pixelated in blue and B&W](gallery/Area-Area-Pixelated.gif) |
-| Bars | ![Bars HD in blue and B&W](gallery/Bars-Bars-HD.gif) | ![Bars Pixelated in blue and B&W](gallery/Bars-Bars-Pixelated.gif) |
-| Calendar | ![Calendar HD in blue and B&W](gallery/Calendar-Calendar-HD.gif) | ![Calendar Pixelated in blue and B&W](gallery/Calendar-Calendar-Pixelated.gif) |
-| Candles | ![Candles HD in blue and B&W](gallery/Candles-Candles-HD.gif) | ![Candles Pixelated in blue and B&W](gallery/Candles-Candles-Pixelated.gif) |
-| Dots | ![Dots HD in blue and B&W](gallery/Dots-Dots-HD.gif) | ![Dots Pixelated in blue and B&W](gallery/Dots-Dots-Pixelated.gif) |
-| Line | ![Line HD in blue and B&W](gallery/Line-Line-HD.gif) | ![Line Pixelated in blue and B&W](gallery/Line-Line-Pixelated.gif) |
-| Pie | ![Pie HD in blue and B&W](gallery/Pie-Pie-HD.gif) | ![Pie Pixelated in blue and B&W](gallery/Pie-Pie-Pixelated.gif) |
-| Wave | ![Wave HD in blue and B&W](gallery/Wave-Wave-HD.gif) | ![Wave Pixelated in blue and B&W](gallery/Wave-Wave-Pixelated.gif) |
+### Area
+
+![Area HD in blue and B&W](gallery/Area-Area-HD.gif)
+
+![Area Pixelated in blue and B&W](gallery/Area-Area-Pixelated.gif)
+
+### Bars
+
+![Bars HD in blue and B&W](gallery/Bars-Bars-HD.gif)
+
+![Bars Pixelated in blue and B&W](gallery/Bars-Bars-Pixelated.gif)
+
+### Calendar
+
+![Calendar HD in blue and B&W](gallery/Calendar-Calendar-HD.gif)
+
+![Calendar Pixelated in blue and B&W](gallery/Calendar-Calendar-Pixelated.gif)
+
+### Candles
+
+![Candles HD in blue and B&W](gallery/Candles-Candles-HD.gif)
+
+![Candles Pixelated in blue and B&W](gallery/Candles-Candles-Pixelated.gif)
+
+### Dots
+
+![Dots HD in blue and B&W](gallery/Dots-Dots-HD.gif)
+
+![Dots Pixelated in blue and B&W](gallery/Dots-Dots-Pixelated.gif)
+
+### Line
+
+![Line HD in blue and B&W](gallery/Line-Line-HD.gif)
+
+![Line Pixelated in blue and B&W](gallery/Line-Line-Pixelated.gif)
+
+### Pie
+
+![Pie HD in blue and B&W](gallery/Pie-Pie-HD.gif)
+
+![Pie Pixelated in blue and B&W](gallery/Pie-Pie-Pixelated.gif)
+
+### Wave
+
+![Wave HD in blue and B&W](gallery/Wave-Wave-HD.gif)
+
+![Wave Pixelated in blue and B&W](gallery/Wave-Wave-Pixelated.gif)
 
 ## Demon Slayer
 
-| Chart | HD | Pixelated |
-| --- | --- | --- |
-| Fire | ![Fire HD in blue and B&W](gallery/Fire-Fire-HD.gif) | ![Fire Pixelated in blue and B&W](gallery/Fire-Fire-Pixelated.gif) |
-| Flower | ![Flower HD in blue and B&W](gallery/Flower-Flower-HD.gif) | ![Flower Pixelated in blue and B&W](gallery/Flower-Flower-Pixelated.gif) |
-| Insect | ![Insect HD in blue and B&W](gallery/Insect-Insect-HD.gif) | ![Insect Pixelated in blue and B&W](gallery/Insect-Insect-Pixelated.gif) |
-| Mist | ![Mist HD in blue and B&W](gallery/Mist-Mist-HD.gif) | ![Mist Pixelated in blue and B&W](gallery/Mist-Mist-Pixelated.gif) |
-| Moon | ![Moon HD in blue and B&W](gallery/Moon-Moon-HD.gif) | ![Moon Pixelated in blue and B&W](gallery/Moon-Moon-Pixelated.gif) |
-| Serpent | ![Serpent HD in blue and B&W](gallery/Serpent-Serpent-HD.gif) | ![Serpent Pixelated in blue and B&W](gallery/Serpent-Serpent-Pixelated.gif) |
-| Sound | ![Sound HD in blue and B&W](gallery/Sound-Sound-HD.gif) | ![Sound Pixelated in blue and B&W](gallery/Sound-Sound-Pixelated.gif) |
-| Stone | ![Stone HD in blue and B&W](gallery/Stone-Stone-HD.gif) | ![Stone Pixelated in blue and B&W](gallery/Stone-Stone-Pixelated.gif) |
-| Sun | ![Sun HD in blue and B&W](gallery/Sun-Sun-HD.gif) | ![Sun Pixelated in blue and B&W](gallery/Sun-Sun-Pixelated.gif) |
-| Thunder | ![Thunder HD in blue and B&W](gallery/Thunder-Thunder-HD.gif) | ![Thunder Pixelated in blue and B&W](gallery/Thunder-Thunder-Pixelated.gif) |
-| Water | ![Water HD in blue and B&W](gallery/Water-Water-HD.gif) | ![Water Pixelated in blue and B&W](gallery/Water-Water-Pixelated.gif) |
-| Wind | ![Wind HD in blue and B&W](gallery/Wind-Wind-HD.gif) | ![Wind Pixelated in blue and B&W](gallery/Wind-Wind-Pixelated.gif) |
+### Fire
+
+![Fire HD in blue and B&W](gallery/Fire-Fire-HD.gif)
+
+![Fire Pixelated in blue and B&W](gallery/Fire-Fire-Pixelated.gif)
+
+### Flower
+
+![Flower HD in blue and B&W](gallery/Flower-Flower-HD.gif)
+
+![Flower Pixelated in blue and B&W](gallery/Flower-Flower-Pixelated.gif)
+
+### Insect
+
+![Insect HD in blue and B&W](gallery/Insect-Insect-HD.gif)
+
+![Insect Pixelated in blue and B&W](gallery/Insect-Insect-Pixelated.gif)
+
+### Mist
+
+![Mist HD in blue and B&W](gallery/Mist-Mist-HD.gif)
+
+![Mist Pixelated in blue and B&W](gallery/Mist-Mist-Pixelated.gif)
+
+### Moon
+
+![Moon HD in blue and B&W](gallery/Moon-Moon-HD.gif)
+
+![Moon Pixelated in blue and B&W](gallery/Moon-Moon-Pixelated.gif)
+
+### Serpent
+
+![Serpent HD in blue and B&W](gallery/Serpent-Serpent-HD.gif)
+
+![Serpent Pixelated in blue and B&W](gallery/Serpent-Serpent-Pixelated.gif)
+
+### Sound
+
+![Sound HD in blue and B&W](gallery/Sound-Sound-HD.gif)
+
+![Sound Pixelated in blue and B&W](gallery/Sound-Sound-Pixelated.gif)
+
+### Stone
+
+![Stone HD in blue and B&W](gallery/Stone-Stone-HD.gif)
+
+![Stone Pixelated in blue and B&W](gallery/Stone-Stone-Pixelated.gif)
+
+### Sun
+
+![Sun HD in blue and B&W](gallery/Sun-Sun-HD.gif)
+
+![Sun Pixelated in blue and B&W](gallery/Sun-Sun-Pixelated.gif)
+
+### Thunder
+
+![Thunder HD in blue and B&W](gallery/Thunder-Thunder-HD.gif)
+
+![Thunder Pixelated in blue and B&W](gallery/Thunder-Thunder-Pixelated.gif)
+
+### Water
+
+![Water HD in blue and B&W](gallery/Water-Water-HD.gif)
+
+![Water Pixelated in blue and B&W](gallery/Water-Water-Pixelated.gif)
+
+### Wind
+
+![Wind HD in blue and B&W](gallery/Wind-Wind-HD.gif)
+
+![Wind Pixelated in blue and B&W](gallery/Wind-Wind-Pixelated.gif)
 
 ## Original Anime
 
-| Chart | HD | Pixelated |
-| --- | --- | --- |
-| Kitsune | ![Kitsune HD in blue and B&W](gallery/Kitsune-Kitsune-HD.gif) | ![Kitsune Pixelated in blue and B&W](gallery/Kitsune-Kitsune-Pixelated.gif) |
-| Koi | ![Koi HD in blue and B&W](gallery/Koi-Koi-HD.gif) | ![Koi Pixelated in blue and B&W](gallery/Koi-Koi-Pixelated.gif) |
-| Sigil | ![Sigil HD in blue and B&W](gallery/Sigil-Sigil-HD.gif) | ![Sigil Pixelated in blue and B&W](gallery/Sigil-Sigil-Pixelated.gif) |
-| Spirit | ![Spirit HD in blue and B&W](gallery/Spirit-Spirit-HD.gif) | ![Spirit Pixelated in blue and B&W](gallery/Spirit-Spirit-Pixelated.gif) |
+### Kitsune
+
+![Kitsune HD in blue and B&W](gallery/Kitsune-Kitsune-HD.gif)
+
+![Kitsune Pixelated in blue and B&W](gallery/Kitsune-Kitsune-Pixelated.gif)
+
+### Koi
+
+![Koi HD in blue and B&W](gallery/Koi-Koi-HD.gif)
+
+![Koi Pixelated in blue and B&W](gallery/Koi-Koi-Pixelated.gif)
+
+### Sigil
+
+![Sigil HD in blue and B&W](gallery/Sigil-Sigil-HD.gif)
+
+![Sigil Pixelated in blue and B&W](gallery/Sigil-Sigil-Pixelated.gif)
+
+### Spirit
+
+![Spirit HD in blue and B&W](gallery/Spirit-Spirit-HD.gif)
+
+![Spirit Pixelated in blue and B&W](gallery/Spirit-Spirit-Pixelated.gif)

@@ -14,14 +14,46 @@ try {
     "/examples",
     process.env.BASE_URL || "http://localhost:3000",
   );
-  await page.goto(base + "?effect=Sun");
+  await page.goto(base.href);
+  const panel = page.locator(".gallery-panel");
+  assert.equal(await panel.getByRole("tree").count(), 3);
+  const tree = (name) => panel.getByRole("tree", { name, exact: true });
+  await tree("Graph style").getByRole("searchbox").fill("Koi");
+  await tree("Graph style").getByText("Koi", { exact: true }).click();
+  await tree("Animation").getByText("Sun · Implode", { exact: true }).click();
+  await panel
+    .getByLabel("Art variant", { exact: true })
+    .selectOption("Pixelated");
+  assert.equal(
+    await page
+      .locator(
+        'figure [data-style="Koi"][data-effect="Sun"][data-variant="Pixelated"][data-theme="dark"][data-ui="Square"]',
+      )
+      .count(),
+    2,
+  );
+  await panel.getByLabel("Animation mode", { exact: true }).selectOption("Off");
+  assert.equal(await page.locator('figure [data-motion="false"]').count(), 2);
+  await panel
+    .getByLabel("Animation mode", { exact: true })
+    .selectOption("Single");
+  for (const width of [375, 970, 1210]) {
+    await page.setViewportSize({ width, height: 820 });
+    assert.ok(
+      await page.evaluate(() => document.body.scrollWidth <= innerWidth),
+      String(width),
+    );
+  }
+  await page.goto(base + "?effect=All");
   const charts = await page
     .locator('[aria-label="Chart"] option')
     .allTextContents();
   assert.equal(new Set(charts).size, 24);
   for (const chart of charts)
     for (const variant of ["HD", "Pixelated"]) {
-      await page.goto(base + "?" + new URLSearchParams({ chart, variant }));
+      await page.goto(
+        base + "?" + new URLSearchParams({ chart, variant, effect: "All" }),
+      );
       const cards = await page.locator("figure").evaluateAll((nodes) =>
         nodes.map((node) => {
           const graph = node.querySelector(".devgraph");

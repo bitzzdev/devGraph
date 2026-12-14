@@ -4,6 +4,8 @@ Plot daily Git activity in React with 24 chart styles. Use the built-in dropdown
 
 [Usage and props](docs/usage.md) · [Run the playground](docs/playground.md) · [Animation gallery and rendering guide](examples/README.md)
 
+The [live gallery](http://localhost:3000/examples) shows the searchable trees above synchronized color and monochrome charts in the square dark interface.
+
 ![Fire consumes and restores the counts for seven days of public contributions](examples/gallery/Fire-Fire-HD.gif)
 
 ## AI integration skill
@@ -53,9 +55,13 @@ The component works with supplied records. No Git server or access token is need
 
 All 24 charts have an **Art variant** menu. Choose HD for smooth vector art or Pixelated for stepped lines, segmented bars, block shading and 16-by-16 sprites. Changing variants preserves the selected style, date range and counts. Use `visible={{ variantPicker: false }}` to fix the art direction while keeping the style picker.
 
-| Serpent in Pixelated | Sun in HD |
-| --- | --- |
-| ![Snake eating the counts in sequence](examples/gallery/Serpent-Serpent-Pixelated.gif) | ![Sun pulls in digits and launches them outward](examples/gallery/Sun-Sun-HD.gif) |
+### Serpent · Pixelated
+
+![Serpent with tree controls](examples/gallery/Serpent-Serpent-Pixelated.gif)
+
+### Sun · HD
+
+![Sun with tree controls](examples/gallery/Sun-Sun-HD.gif)
 
 [Compare all 24 pairs](examples/README.md) or [read how each theme moves](docs/usage.md#elemental-animations). Set `visible={{ motion: false }}` for a still chart.
 
