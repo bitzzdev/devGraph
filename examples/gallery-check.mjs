@@ -18,6 +18,15 @@ try {
   const panel = page.locator(".gallery-panel");
   assert.equal(await panel.getByRole("tree").count(), 3);
   const tree = (name) => panel.getByRole("tree", { name, exact: true });
+  assert.ok((await panel.boundingBox()).height <= 180);
+  const category = tree("Category");
+  const branch = category.locator(".dg-branch").filter({ hasText: "General" });
+  await branch.hover();
+  assert.equal(await branch.getAttribute("data-lit"), "true");
+  const search = tree("Graph style").getByRole("searchbox");
+  await search.fill("Thunder");
+  await search.press("Enter");
+  assert.equal(await page.locator('figure [data-style="Thunder"]').count(), 2);
   await tree("Graph style").getByRole("searchbox").fill("Koi");
   await tree("Graph style").getByText("Koi", { exact: true }).click();
   await tree("Animation").getByText("Sun · Implode", { exact: true }).click();

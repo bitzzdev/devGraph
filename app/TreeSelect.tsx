@@ -7,7 +7,7 @@ import {
   useState,
   type ReactElement,
 } from "react";
-import { ChevronDown, ChevronUp, Search, X } from "lucide-react";
+import { Search, X } from "lucide-react";
 
 export type TreeItem = {
   /** Stable, unique value submitted on selection. */
@@ -44,7 +44,7 @@ interface TreeSelectProps {
   disabled?: boolean;
 }
 
-const DEFAULT_HEIGHT = 260;
+const ROW = 25;
 
 function defaultRenderNode(
   item: TreeItem,
@@ -67,35 +67,9 @@ function defaultRenderNode(
       disabled={disabled}
       aria-expanded={hasChildren ? !collapsed : undefined}
       onClick={toggle}
-      onMouseDown={(e) => {
-        if (item.disabled) e.preventDefault();
-      }}
-      style={{
-        display: "flex",
-        alignItems: "center",
-        width: "100%",
-        paddingLeft: 8,
-        paddingRight: 8,
-        paddingTop: 5,
-        paddingBottom: 5,
-        fontSize: 13,
-        color: disabled ? "#9aa0ab" : selected ? "#00865d" : "var(--ink)",
-        background: selected ? "#e7f6f1" : "transparent",
-        border: "none",
-        borderRadius: 6,
-        cursor: disabled ? "not-allowed" : "pointer",
-        textAlign: "left",
-        textDecoration: disabled ? "line-through" : "none",
-        transition: "background 0.08s ease",
-      }}
+      className="dg-twig"
     >
-      {hasChildren ? (
-        <span style={{ marginRight: 6, fontSize: 11, lineHeight: 1 }}>
-          {collapsed ? "▸" : "▾"}
-        </span>
-      ) : (
-        <span style={{ marginRight: 6, opacity: 0.45 }}>&nbsp;</span>
-      )}
+      {hasChildren && <span aria-hidden>{collapsed ? "▸" : "▾"}</span>}
       {item.label}
     </button>
   );
@@ -118,6 +92,8 @@ export function TreeSelect({
   const [collapsed, setCollapsed] =
     useState<Record<string, boolean>>(collapsedProp);
   const activeIndexRef = useRef(-1);
+  const [preview, highlight] = useState<string>();
+
   const listRef = useRef<HTMLDivElement>(null);
 
   // Flatten tree into renderable rows after search + collapse.
@@ -246,19 +222,30 @@ export function TreeSelect({
         }
       }
       activeIndexRef.current = next;
+      if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+        highlight(rows[next]?.path);
+        const list = listRef.current;
+        if (list) list.scrollTop = Math.max(0, (next - 1) * ROW);
+      }
     },
     [query, rows, toggleNode, selectItem, isCollapsed],
   );
 
+  const activePath = preview ?? rows.find((r) => r.item.value === value)?.path;
   useEffect(() => {
+    highlight(undefined);
+    activeIndexRef.current = -1;
     const list = listRef.current;
     const selected = list?.querySelector('[aria-selected="true"]');
-    if (!list || !selected || query) return;
-    const item = selected.getBoundingClientRect();
-    list.scrollTop +=
-      item.top -
-      list.getBoundingClientRect().top -
-      (list.clientHeight - item.height) / 2;
+    if (!list) return;
+    if (query || !selected) {
+      list.scrollTop = 0;
+      return;
+    }
+    list.scrollTop = Math.max(
+      0,
+      (rows.findIndex((r) => r.item.value === value) - 1) * ROW,
+    );
   }, [value, query]);
   const handleFocus = () => setFocused(true);
   const handleBlur = () => setFocused(false);
@@ -277,7 +264,7 @@ export function TreeSelect({
       className="dg-treeselect"
     >
       {!hideSearch && (
-        <div style={{ position: "relative", marginBottom: 6, width: "100%" }}>
+        <div style={{ position: "relative", marginBottom: 3, width: "100%" }}>
           <Search
             size={14}
             style={{
@@ -309,9 +296,9 @@ export function TreeSelect({
               width: "100%",
               paddingLeft: 32,
               paddingRight: 10,
-              paddingTop: 7,
-              paddingBottom: 7,
-              fontSize: 13,
+              paddingTop: 4,
+              paddingBottom: 4,
+              fontSize: 12,
               border: `1px solid ${focused ? "#00865d" : "var(--rule)"}`,
               borderRadius: 8,
               background: "var(--surface)",
@@ -345,20 +332,11 @@ export function TreeSelect({
       )}
       <div
         ref={listRef}
-        role="listbox"
-        aria-label={ariaLabel}
-        style={{
-          maxHeight: DEFAULT_HEIGHT,
-          overflowY: "auto",
-          border: `1px solid ${focused ? "#00865d" : "var(--rule)"}`,
-          borderTop: hideSearch
-            ? `1px solid ${focused ? "#00865d" : "var(--rule)"}`
-            : "none",
-          borderRadius: 8,
-          background: "var(--surface)",
-          display: "flex",
-          flexDirection: "column",
-        }}
+        role="group"
+        className="dg-branches"
+        onPointerLeave={() => highlight(undefined)}
+        onBlur={() => highlight(undefined)}
+        style={{ maxHeight: 4 * ROW, overflowY: "auto" }}
       >
         {rows.length === 0 ? (
           <div
@@ -368,7 +346,23 @@ export function TreeSelect({
             No matches
           </div>
         ) : (
-          rows.map((row) => {
+          rows.map((row, i) => {
+            const x = 7 + row.depth * 12;
+            const next = rows[i + 1];
+            const branch = activePath === row.path;
+            const start = rows[i - 1]?.depth < row.depth;
+            const source = start ? x - 12 : x;
+            const end = !next || next.depth < row.depth;
+            const d =
+              "M" +
+              source +
+              " 0 Q" +
+              source +
+              " 12.5 " +
+              (x + 7) +
+              " 12.5 H" +
+              (x + 13);
+
             const isFolder = row.item.children && row.item.children.length > 0;
             const selected = isSelected(row.item.value);
             const disabledItem = !!row.item.disabled || disabled;
@@ -376,12 +370,37 @@ export function TreeSelect({
               <div
                 key={row.path}
                 role="none"
-                style={{
-                  paddingLeft: 4 + row.depth * 14,
-                  outline: selected ? "2px solid #00865d" : "none",
-                  outlineOffset: -2,
-                }}
+                className="dg-branch"
+                data-lit={branch}
+                onPointerEnter={() => highlight(row.path)}
+                onFocus={() => highlight(row.path)}
+                style={{ paddingLeft: x + 17, height: ROW }}
               >
+                <svg
+                  aria-hidden
+                  width={x + 14}
+                  height={ROW}
+                  fill="none"
+                  stroke="currentColor"
+                >
+                  {!end && (
+                    <path
+                      d={
+                        start
+                          ? "M" +
+                            source +
+                            " 0 Q" +
+                            source +
+                            " 8 " +
+                            x +
+                            " 12.5 V25"
+                          : "M" + x + " 0 V25"
+                      }
+                    />
+                  )}
+                  <path d={d} />
+                  <path className="dg-trace" pathLength="1" d={d} />
+                </svg>
                 {renderNode(row.item, {
                   selected,
                   disabled: disabledItem,
@@ -394,19 +413,6 @@ export function TreeSelect({
                   hasChildren: isFolder,
                   collapsed: isCollapsed(row.path),
                 })}
-                {isFolder && (
-                  <span
-                    style={{
-                      marginLeft: "auto",
-                      marginRight: 6,
-                      fontSize: 10,
-                      color: "#9aa0ab",
-                      userSelect: "none",
-                    }}
-                  >
-                    {isCollapsed(row.path) ? "expand" : "collapse"}
-                  </span>
-                )}
               </div>
             );
           })

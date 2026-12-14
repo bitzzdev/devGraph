@@ -93,11 +93,16 @@ body:has(.gallery) {
   background: #0a0a0e;
   margin-bottom: 12px;
 }
-.gallery-panel .dg-treeselect [role="listbox"] {
-  height: 204px;
+.gallery-panel .dg-selects .dg-control {
+  margin-top: 0;
+  margin-bottom: 0 !important;
 }
-.gallery-panel .dg-treeselect [role="treeitem"] {
-  min-height: 29px;
+.gallery-panel .dg-control > button {
+  padding: 3px !important;
+}
+.gallery-panel .dg-control .dg-picker {
+  padding: 5px;
+  font-size: 12px;
 }
 .gallery-panel .dg-control > button span:last-child {
   font-size: 0 !important;
@@ -123,16 +128,6 @@ body:has(.gallery) {
 }
 .gallery-panel .dg-control:has([aria-label="Animation mode"]) {
   min-width: 181px !important;
-}
-.gallery-panel [role="treeitem"] {
-  justify-content: flex-start;
-}
-.gallery-panel [role="treeitem"] + span {
-  display: none;
-}
-.gallery-panel [role="treeitem"][aria-expanded] {
-  color: #abb5c5 !important;
-  font-weight: bold;
 }
 @media (min-width: 970px) {
   .gallery-panel .dg-selects {
@@ -160,10 +155,10 @@ body:has(.gallery) {
     content: "@bitzzzdev   /   GitHub";
     color: #abb5c5;
     font-size: 12px;
-    line-height: 24px;
+    line-height: 16px;
     border-top: 1px solid #303037;
     margin-top: auto;
-    padding-top: 10px;
+    padding-top: 5px;
   }
 }
 .gallery .devgraph .calendar {

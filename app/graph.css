@@ -2210,10 +2210,73 @@
 .devgraph[data-ui="Square"] .dg-control * {
   border-radius: 0 !important;
 }
-.devgraph[data-theme="dark"] .dg-treeselect [aria-selected="true"] {
-  color: #63efc4 !important;
-  background: #0b302c !important;
+
+.dg-branches {
+  scrollbar-width: thin;
+  scrollbar-color: var(--rule) transparent;
+  overscroll-behavior: contain;
 }
-.devgraph .dg-treeselect [role="listbox"] > div {
-  flex-shrink: 0;
+.dg-branch {
+  position: relative;
+  box-sizing: border-box;
+  --twig: #047857;
+}
+[data-theme="dark"] .dg-branch {
+  --twig: #63efc4;
+}
+.dg-branch > svg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: color-mix(in srgb, var(--muted) 43%, transparent);
+  pointer-events: none;
+}
+.dg-trace {
+  stroke: var(--twig);
+  stroke-width: 1.5;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .devgraph[data-motion="true"] .dg-trace {
+    transition: stroke-dashoffset 160ms ease-out;
+  }
+}
+.dg-branch[data-lit="true"] .dg-trace {
+  stroke-dashoffset: 0;
+}
+.devgraph .dg-twig {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 5px;
+  width: 100%;
+  height: 100%;
+  padding: 0 3px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  line-height: 1.2;
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.devgraph .dg-twig:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.devgraph .dg-twig:is([aria-expanded], :hover, :focus-visible) {
+  color: var(--ink);
+}
+.devgraph .dg-twig[aria-selected="true"],
+.dg-branch[data-lit="true"] .dg-twig {
+  color: var(--twig);
+  font-weight: 600;
+}
+.devgraph .dg-twig:focus-visible {
+  outline: 1px solid var(--twig);
+  outline-offset: -1px;
 }
