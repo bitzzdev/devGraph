@@ -85,7 +85,7 @@ Choose a **Category** to narrow the chart list. **Auto** follows the chart, **Si
 
 ## License
 
-Originally developed by Dev Borah (bitz.dev).
+Originally developed by Dev Borah (bitzzdev).
 Official website: https://bitz.is-a.dev/
 
 This release uses the [Dev Personal Public License 1.0](LICENSE), effective December 13, 2026. [Official license updates](https://bitz.is-a.dev/licensepublic).

@@ -93,7 +93,7 @@ Run the target's type check and production build. Exercise a populated period, a
 
 Preserve the bundled DPPL-1.0.txt and notices. Commercial use needs a separate paid license. For public repositories include these two credit lines in the README and document significant changes and their authors.
 
-Originally developed by Dev Borah (bitz.dev).
+Originally developed by Dev Borah (bitzzdev).
 Official website: https://bitz.is-a.dev/
 
 [Official license updates](https://bitz.is-a.dev/licensepublic)
