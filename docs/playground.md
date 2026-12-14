@@ -7,7 +7,7 @@ npm ci
 npm run dev
 ```
 
-Open http://localhost:3000. Choose a repository instead of Sample data to see live counts. Filter by Category and select a chart from the dropdown or grouped tiles. Set Animation mode to Single to pair any chart with an animation from any category. Auto follows the chart and Off disables movement. For any style choose HD or Pixelated in **Art variant**. Open **Visible graph parts** to toggle layers. **Reset** restores all layers, including a hidden picker. **Get code** copies a component example that expects a data array. **Playground summary** controls the demo heading, total, period and range buttons separately. These controls are outside the reusable component.
+Open http://localhost:3000. The Date range control and the 7D, 30D, 90D and 1Y buttons update the same period for every style, including Calendar. Choose a repository instead of Sample data to see live counts. Filter by Category and select a chart from the dropdown or grouped tiles. Set Animation mode to Single to pair any chart with an animation from any category. Auto follows the chart and Off disables movement. For any style choose HD or Pixelated in **Art variant**. Open **Visible graph parts** to toggle layers. **Reset** restores all layers, including a hidden picker. **Get code** copies a component example that expects a data array. **Playground summary** controls the demo heading, total, period and range buttons separately. These controls are outside the reusable component.
 
 ## Repository setup
 

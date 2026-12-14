@@ -16,9 +16,71 @@ try {
   );
   await page.goto(base.href);
   const panel = page.locator(".gallery-panel");
-  assert.equal(await panel.getByRole("tree").count(), 3);
+  assert.equal(await panel.getByRole("tree").count(), 5);
   const tree = (name) => panel.getByRole("tree", { name, exact: true });
   assert.ok((await panel.boundingBox()).height <= 180);
+  const typeface = page.getByLabel("Typeface");
+  assert.equal(await typeface.inputValue(), "JetBrains Mono Variable");
+  for (const family of ["Paper Mono", "JetBrains Mono Variable"]) {
+    await typeface.selectOption(family);
+    assert.ok(
+      await page.evaluate(async (name) => {
+        const loaded = await document.fonts.load('12px "' + name + '"');
+        return (
+          loaded.length > 0 &&
+          Array.from(
+            document.querySelectorAll(
+              ".gallery :is(button,select,input,small,.dg-date,.dg-total i)",
+            ),
+          ).every(
+            (el) =>
+              getComputedStyle(el)
+                .fontFamily.split(",")[0]
+                .replaceAll('"', "") === name,
+          )
+        );
+      }, family),
+      family,
+    );
+  }
+  const hex = panel.getByLabel("Custom hex");
+  assert.equal(await hex.inputValue(), "#57adff");
+  await tree("Color").getByText("Orange", { exact: true }).click();
+  assert.equal(await hex.inputValue(), "#f47c30");
+  await hex.fill("bad!");
+  assert.equal(await hex.getAttribute("aria-invalid"), "true");
+  await hex.press("Escape");
+  assert.equal(await hex.inputValue(), "#f47c30");
+  await hex.fill("a4f");
+  await hex.press("Enter");
+  assert.equal(await hex.inputValue(), "#aa44ff");
+  await hex.fill("#b124fe");
+  await page.reload();
+  assert.equal(await hex.inputValue(), "#b124fe");
+  assert.equal(
+    await page
+      .locator("[data-palette=Color] .devgraph")
+      .evaluate((n) => n.style.getPropertyValue("--dg-accent")),
+    "#b124fe",
+  );
+  await tree("Graph style").getByRole("searchbox").fill("Calendar");
+  await tree("Graph style").getByText("Calendar", { exact: true }).click();
+  for (const [label, days] of [
+    ["7 days", 7],
+    ["1 year", 365],
+    ["90 days", 90],
+    ["30 days", 30],
+  ]) {
+    await tree("Date range").getByText(label, { exact: true }).click();
+    assert.equal(await page.locator("figure .calendar i").count(), 2 * days);
+    assert.equal(new URL(page.url()).searchParams.get("days"), String(days));
+  }
+  const lengths = await tree("Graph style")
+    .locator(".dg-trace")
+    .evaluateAll((paths) => paths.map((path) => path.getTotalLength()));
+  assert.ok(
+    lengths.length > 10 && Math.max(...lengths) - Math.min(...lengths) < 0.01,
+  );
   const category = tree("Category");
   const branch = category.locator(".dg-branch").filter({ hasText: "General" });
   await branch.hover();

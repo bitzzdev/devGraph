@@ -39,6 +39,9 @@ import {
 import DevGraph, {
   Style,
   groups,
+  defaultRanges,
+  fontStack,
+  typefaces,
   type AnimationMode,
   type Category,
   parts,
@@ -99,7 +102,7 @@ export default function Page() {
   });
   const [theme, setTheme] = useState<"dark" | "light">("light"),
     [ui, setUi] = useState<"Rounded" | "Square">("Rounded"),
-    [font, setFont] = useState("Paper Mono");
+    [font, setFont] = useState<string>(typefaces[0]);
   const [repos, set] = useState<Repo[]>([]),
     [index, select] = useState(-1),
     [style, change] = useState<Style>("Area"),
@@ -126,7 +129,7 @@ export default function Page() {
     return () => clearInterval(id);
   }, []);
   const repo = repos[index],
-    count = style === "Calendar" ? 365 : range;
+    count = range;
   const data = Array.from({ length: count }, (_, i) => {
     const date = new Date(now - (count - i - 1) * 86400000)
       .toISOString()
@@ -160,7 +163,8 @@ export default function Page() {
   animationMode="${animationMode}"
   animation="${animation}"
   variant="${variant}"
-  color="${color}"
+  defaultRangeDays={${range}}
+  defaultColor="${color}"
   theme="${theme}"
   ui="${ui}"
   font="${font}"
@@ -171,7 +175,7 @@ export default function Page() {
       className="studio"
       data-theme={theme}
       data-ui={ui}
-      style={{ fontFamily: font + ",monospace" }}
+      style={{ fontFamily: fontStack(font) }}
     >
       <header>
         <nav>
@@ -243,8 +247,11 @@ export default function Page() {
               value={font}
               onChange={(e) => setFont(e.target.value)}
             >
-              <option>Paper Mono</option>
-              <option value="JetBrains Mono Variable">JetBrains Mono</option>
+              {typefaces.map((name) => (
+                <option key={name} value={name}>
+                  {name.replace(" Variable", "")}
+                </option>
+              ))}
               <option>Arial</option>
               <option>Georgia</option>
             </select>
@@ -262,10 +269,9 @@ export default function Page() {
               </div>
             </div>
             <div hidden={!summary.ranges} className="ranges">
-              {[7, 30, 90, 365].map((r) => (
+              {defaultRanges.map((r) => (
                 <button
                   key={r}
-                  disabled={style === "Calendar"}
                   aria-pressed={count === r}
                   onClick={() => period(r)}
                 >
@@ -286,6 +292,9 @@ export default function Page() {
                 ui,
                 font,
                 visible,
+                rangeDays: range,
+                onRangeChange: period,
+                onColorChange: paint,
                 onStyleChange: choose,
                 category,
                 pickerType: tree ? "tree" : "native",
@@ -416,14 +425,14 @@ export default function Page() {
               .env.local and restart Next.js. Select a repository above the
               graph. History refreshes every minute. Pie groups commits by
               weekday. Candles show opening, high, low and closing daily counts
-              across seven intervals. Calendar uses one year. Element size and
-              glow reflect totals for each of seven intervals.
+              across seven intervals. Calendar follows the selected date range.
+              Element size and glow reflect totals for each of seven intervals.
             </p>
           )}
           <p>
             Copy the graph files and fonts listed in README into your app. Pass{" "}
-            {count} daily records in ascending order as data, including zero
-            days.
+            365 daily records in ascending order, including days with no
+            commits, to enable every range.
           </p>
           <pre>{code}</pre>
           <button

@@ -8,6 +8,9 @@ export default async function Examples({
   const params = await searchParams;
   return (
     <Gallery
+      initialDays={Number(params.days)}
+      initialFont={String(params.font ?? "")}
+      initialColor={String(params.color ?? "")}
       chart={String(params.chart ?? "Fire")}
       effect={String(params.effect ?? params.chart ?? "Fire")}
       variant={String(params.variant ?? "HD")}

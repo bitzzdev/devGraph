@@ -12,7 +12,7 @@ npm run build
 npm start
 ```
 
-Open [the local gallery](http://localhost:3000/examples). Search the graph style tree and select an animation from any category. Choose HD or Pixelated, then switch between Single, style-specific motion and Off. Use **Compare all animations** to browse every effect on one chart. Select a chart title to return to the full controls. Try [Calendar with Serpent](http://localhost:3000/examples?chart=Calendar&effect=Serpent&variant=Pixelated) or [Koi with Sun](http://localhost:3000/examples?chart=Koi&effect=Sun&variant=HD).
+Open [the local gallery](http://localhost:3000/examples). JetBrains Mono is selected by default. Switch to Paper Mono in **Typeface**. Choose a swatch in **Color** or type a custom hex code. Choose 7, 30, 90 or 365 days under **Date range**. The link preserves the typeface, color and period. Search the graph style tree and select an animation from any category. Choose HD or Pixelated, then switch between Single, style-specific motion and Off. Use **Compare all animations** to browse every effect on one chart. Select a chart title to return to the full controls. Try [Calendar with Serpent](http://localhost:3000/examples?chart=Calendar&effect=Serpent&variant=Pixelated) or [Koi with Sun](http://localhost:3000/examples?chart=Koi&effect=Sun&variant=HD).
 
 The live gallery renders 24 charts × 24 animations × 2 art variants × 2 palettes. The files below show the 48 matching chart and effect pairs, each with both palettes. The live component honors reduced motion. GIFs loop independently.
 

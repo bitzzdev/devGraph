@@ -1,7 +1,6 @@
 .gallery {
   width: min(1360px, 94%);
   margin: 36px auto 80px;
-  font-family: "JetBrains Mono Variable", monospace;
 }
 .gallery a {
   color: inherit;
@@ -124,21 +123,27 @@ body:has(.gallery) {
   min-width: 135px !important;
 }
 .gallery-panel .dg-control:has(.dg-treeselect) {
-  min-width: 188px !important;
+  min-width: 158px !important;
 }
 .gallery-panel .dg-control:has([aria-label="Animation mode"]) {
-  min-width: 181px !important;
+  min-width: 165px !important;
 }
-@media (min-width: 970px) {
+@media (min-width: 1140px) {
   .gallery-panel .dg-selects {
     display: grid;
-    grid-template-columns: 1fr 1.28fr 1fr 1.4fr;
+    grid-template-columns: 1fr 1.13fr 1.05fr 1.21fr 1fr 1fr;
     grid-template-rows: auto 1fr;
-    column-gap: 18px;
+    column-gap: 12px;
     row-gap: 0;
   }
   .gallery-panel .dg-control:has(.dg-treeselect) {
     grid-row: 1/3;
+  }
+  .gallery-panel .dg-control:has([aria-label="Date range"]) {
+    grid-column: 6;
+  }
+  .gallery-panel .dg-control:has(.dg-colors) {
+    grid-column: 5;
   }
   .gallery-panel .dg-control:has([aria-label="Animation"]) {
     grid-column: 4;
@@ -164,4 +169,24 @@ body:has(.gallery) {
 .gallery .devgraph .calendar {
   grid-auto-columns: minmax(6px, 1fr);
   gap: 2px;
+}
+
+.gallery .gallery-font {
+  float: right;
+  position: static;
+  opacity: 1;
+  width: auto;
+  height: auto;
+  padding: 5px 8px;
+  border: 1px solid #303037;
+  background: #0a0a0e;
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+}
+.gallery :is(small, option) {
+  font-family: inherit;
+}
+.gallery h1 {
+  clear: both;
 }

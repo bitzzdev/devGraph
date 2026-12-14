@@ -19,7 +19,13 @@ import {
   type AnimationDef,
   type StyleDef,
 } from "./registry";
-import { Fragment, useId, useState, type ReactElement } from "react";
+import {
+  Fragment,
+  useId,
+  useState,
+  type CSSProperties,
+  type ReactElement,
+} from "react";
 
 export type Point = { date: string; value: number };
 
@@ -68,6 +74,8 @@ export type AnimationMode = "Auto" | "StyleSpecific" | "Single" | "Off";
 
 export type Variant = "HD" | "Pixelated";
 export type Picker =
+  | "rangePicker"
+  | "colorPicker"
   | "categoryPicker"
   | "stylePicker"
   | "variantPicker"
@@ -75,6 +83,9 @@ export type Picker =
   | "animationPicker";
 
 export const parts = [
+  "rangePicker",
+  "colorPicker",
+  "hexInput",
   "categoryPicker",
   "stylePicker",
   "animationModePicker",
@@ -102,7 +113,13 @@ export const parts = [
 export type Part = (typeof parts)[number];
 export type Visibility = Partial<Record<Part, boolean>>;
 
+export const defaultRanges = [7, 30, 90, 365] as const;
 export type Options = {
+  rangeDays?: number;
+  defaultRangeDays?: number;
+  allowedRanges?: readonly number[];
+  onRangeChange?: (days: number) => void;
+
   category?: Category;
   animationMode?: "Auto" | AnimationMode | "Off";
   animation?: Style;
@@ -125,6 +142,9 @@ export type Options = {
   visible?: Visibility;
   hiddenIntervals?: readonly number[];
   color?: string;
+  defaultColor?: string;
+  colorPresets?: Readonly<Record<string, string>>;
+  onColorChange?: (color: string) => void;
   theme?: "light" | "dark";
   ui?: "Rounded" | "Square";
   font?: string;
@@ -226,7 +246,89 @@ function Control({
   );
 }
 
+export const typefaces = ["JetBrains Mono Variable", "Paper Mono"] as const;
+export function fontStack(name: string = typefaces[0]) {
+  const family = name === "JetBrains Mono" ? typefaces[0] : name;
+  return [family, ...typefaces.filter((f) => f !== family), "monospace"].join(
+    ",",
+  );
+}
+export const defaultColors = {
+  Sky: "#57adff",
+  Emerald: "#059669",
+  Blue: "#3478ec",
+  Violet: "#8854e8",
+  Pink: "#e44c92",
+  Orange: "#f47c30",
+  "B&W": "#242629",
+};
+export function normalizeHex(value: string) {
+  const digits = value.trim().replace(/^#/, "");
+  if (!/^(?:[a-f0-9]{3}|[a-f0-9]{6})$/i.test(digits)) return undefined;
+  return (
+    "#" +
+    (digits.length === 3
+      ? digits
+          .split("")
+          .map((c) => c + c)
+          .join("")
+      : digits
+    ).toLowerCase()
+  );
+}
+function HexInput({
+  value,
+  onChange,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+}) {
+  const [draft, setDraft] = useState<string>();
+  const valid = draft === undefined || !!normalizeHex(draft);
+  function finish() {
+    const next = draft && normalizeHex(draft);
+    if (next && next !== value) onChange(next);
+    setDraft(undefined);
+  }
+  return (
+    <div className="dg-hex">
+      <span aria-hidden />
+      <input
+        type="text"
+        aria-label="Custom hex"
+        aria-invalid={!valid}
+        spellCheck={false}
+        placeholder="#RRGGBB"
+        title="Enter three or six hex digits"
+        value={draft ?? value}
+        onFocus={(e) => e.target.select()}
+        onChange={(e) => {
+          const raw = e.target.value;
+          setDraft(raw);
+          const next = normalizeHex(raw);
+          if (next && raw.replace(/^#/, "").length === 6) onChange(next);
+        }}
+        onBlur={finish}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === "Escape") {
+            e.preventDefault();
+            if (e.key === "Escape") setDraft(undefined);
+            else finish();
+          }
+        }}
+      />
+    </div>
+  );
+}
+
 export default function DevGraph({
+  rangeDays,
+  defaultRangeDays,
+  allowedRanges = defaultRanges,
+  onRangeChange,
+  defaultColor = "",
+  colorPresets = defaultColors,
+  onColorChange,
   category = "All",
   animationMode = "Auto",
   animation = "Serpent",
@@ -242,7 +344,7 @@ export default function DevGraph({
   pickerWidths = {},
   theme = "light",
   ui = "Rounded",
-  font = "Paper Mono",
+  font = typefaces[0],
   style = "Area",
   onStyleChange,
   allowedStyles = styles,
@@ -251,6 +353,14 @@ export default function DevGraph({
   visible = {},
   ...props
 }: Options) {
+  const [period, choosePeriod] = useChoice(
+    String(rangeDays ?? defaultRangeDays ?? 0),
+    (v) => onRangeChange?.(Number(v)),
+  );
+  const [picked, setPicked] = useChoice(
+    props.color ?? defaultColor,
+    onColorChange,
+  );
   const [art, setArt] = useChoice(variant, onVariantChange);
   const [selection, select] = useChoice(style, onStyleChange);
   const [filter, setFilter] = useChoice(category, onCategoryChange);
@@ -384,11 +494,52 @@ export default function DevGraph({
     />
   );
 
+  const last = Date.parse(props.data.at(-1)?.date ?? "");
+  const span = props.data.length
+    ? Math.round((last - Date.parse(props.data[0].date)) / 86400000) + 1
+    : 0;
+  const days = Number(period) > 0 ? Number(period) : span;
+  const ranges = Array.from(new Set([...allowedRanges, days]))
+    .filter(
+      (d) =>
+        Number.isInteger(d) &&
+        d > 0 &&
+        (onRangeChange || d <= span || d === days),
+    )
+    .sort((a, b) => a - b);
+  const rangeItems = ranges.map((d) => ({
+    value: String(d),
+    label: d === 365 ? "1 year" : d === 1 ? "1 day" : d + " days",
+  }));
+  const data =
+    days < span
+      ? props.data.filter(
+          (point) => Date.parse(point.date) > last - days * 86400000,
+        )
+      : props.data;
   const overlay =
     !(current in inks) &&
     (effect === "Sun" || effect === "Serpent") &&
-    props.data.some((p) => p.value);
-  const ink = props.color ?? inks[current as ElementStyle] ?? "#059669";
+    data.some((p) => p.value);
+  const color =
+    normalizeHex(picked) ??
+    (picked || inks[current as ElementStyle] || "#059669");
+  const palette = Object.entries(colorPresets)
+    .flatMap(([label, hex]) => {
+      const value = normalizeHex(hex);
+      return value ? [{ label, value, swatch: value }] : [];
+    })
+    .filter(
+      (item, i, all) => all.findIndex((x) => x.value === item.value) === i,
+    );
+  if (!palette.some((p) => p.value === color))
+    palette.unshift({ label: "Custom", value: color, swatch: color });
+  const hex =
+    visible.hexInput !== false ? (
+      <HexInput value={color} onChange={setPicked} />
+    ) : null;
+
+  const ink = theme === "dark" && color === "#242629" ? "#ededed" : color;
 
   return (
     <div
@@ -403,7 +554,9 @@ export default function DevGraph({
       data-variant={mode}
       data-ui={ui}
       data-animation-mode={action}
-      style={{ fontFamily: font + ",monospace" }}
+      style={
+        { fontFamily: fontStack(font), "--dg-accent": ink } as CSSProperties
+      }
     >
       <div className="dg-selects" data-layout={pickerLayout}>
         {control(
@@ -490,6 +643,41 @@ export default function DevGraph({
             ),
             pickerWidths.animationPicker,
           )}
+        {control(
+          "colorPicker",
+          "Color",
+          <div className="dg-colors">
+            {hex}
+            {pickerType === "tree" ? (
+              <TreeSelect
+                hideSearch
+                ariaLabel={pickerLabels.colorPicker ?? "Color"}
+                value={color}
+                items={palette}
+                onChange={setPicked}
+              />
+            ) : (
+              menu("colorPicker", "Color", color, palette, setPicked)
+            )}
+          </div>,
+          pickerWidths.colorPicker,
+        )}
+        {rangeItems.length > 0 &&
+          control(
+            "rangePicker",
+            "Date range",
+            menu(
+              "rangePicker",
+              "Date range",
+              String(days),
+              rangeItems,
+              choosePeriod,
+            ),
+            pickerWidths.rangePicker,
+          )}
+        {visible.picker !== false && visible.colorPicker === false && hex && (
+          <div className="dg-only-hex">{hex}</div>
+        )}
       </div>
       {visible.plot !== false && (
         <div
@@ -502,9 +690,10 @@ export default function DevGraph({
               animation={effect === "none" ? undefined : (effect as Style)}
               variant={mode}
               {...props}
+              data={data}
               style={current}
               visible={visible}
-              color={theme === "dark" && ink === "#242629" ? "#ededed" : ink}
+              color={ink}
             />
           </div>
           {overlay &&

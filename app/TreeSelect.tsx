@@ -10,6 +10,7 @@ import {
 import { Search, X } from "lucide-react";
 
 export type TreeItem = {
+  swatch?: string;
   /** Stable, unique value submitted on selection. */
   value: string;
   /** Human-readable label. */
@@ -70,6 +71,13 @@ function defaultRenderNode(
       className="dg-twig"
     >
       {hasChildren && <span aria-hidden>{collapsed ? "▸" : "▾"}</span>}
+      {item.swatch && (
+        <i
+          aria-hidden
+          className="dg-swatch"
+          style={{ backgroundColor: item.swatch }}
+        />
+      )}
       {item.label}
     </button>
   );
@@ -272,7 +280,7 @@ export function TreeSelect({
               left: 10,
               top: "50%",
               transform: "translateY(-50%)",
-              color: focused ? "#00865d" : "#9aa0ab",
+              color: focused ? "var(--dg-accent, currentColor)" : "#9aa0ab",
               pointerEvents: "none",
             }}
           />
@@ -299,7 +307,7 @@ export function TreeSelect({
               paddingTop: 4,
               paddingBottom: 4,
               fontSize: 12,
-              border: `1px solid ${focused ? "#00865d" : "var(--rule)"}`,
+              border: `1px solid ${focused ? "var(--dg-accent, currentColor)" : "var(--rule)"}`,
               borderRadius: 8,
               background: "var(--surface)",
               color: "var(--ink)",
@@ -350,19 +358,9 @@ export function TreeSelect({
             const x = 7 + row.depth * 12;
             const next = rows[i + 1];
             const branch = activePath === row.path;
-            const start = rows[i - 1]?.depth < row.depth;
-            const source = start ? x - 12 : x;
             const end = !next || next.depth < row.depth;
-            const d =
-              "M" +
-              source +
-              " 0 Q" +
-              source +
-              " 12.5 " +
-              (x + 7) +
-              " 12.5 H" +
-              (x + 13);
-
+            // Each elbow starts at its own depth, including the first child.
+            const d = `M${x} 0 Q${x} ${ROW / 2} ${x + 7} ${ROW / 2} h6`;
             const isFolder = row.item.children && row.item.children.length > 0;
             const selected = isSelected(row.item.value);
             const disabledItem = !!row.item.disabled || disabled;
@@ -383,21 +381,7 @@ export function TreeSelect({
                   fill="none"
                   stroke="currentColor"
                 >
-                  {!end && (
-                    <path
-                      d={
-                        start
-                          ? "M" +
-                            source +
-                            " 0 Q" +
-                            source +
-                            " 8 " +
-                            x +
-                            " 12.5 V25"
-                          : "M" + x + " 0 V25"
-                      }
-                    />
-                  )}
+                  {!end && <path d={`M${x} 0 v${ROW}`} />}
                   <path d={d} />
                   <path className="dg-trace" pathLength="1" d={d} />
                 </svg>

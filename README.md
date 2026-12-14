@@ -51,6 +51,14 @@ export default function Activity() {
 
 The component works with supplied records. No Git server or access token is needed in the browser. To read local checkouts from GitHub, GitLab, GitBucket, Bitbucket or another Git provider, see [repository setup](docs/playground.md).
 
+## Date range
+
+Use the **Date range** tree or the playground buttons to show the last 7, 30, 90 or 365 days. Supply a year of activity and set `defaultRangeDays={30}` to start with the last month. [Configure date ranges](docs/usage.md#date-range).
+
+## Color and type
+
+JetBrains Mono is the default across the chart and controls. Choose [Paper Mono](https://paper.design/mono) under **Typeface** or set `font="Paper Mono"`. Set `defaultColor="#57adff"` to choose the initial color. The [Color tree and hex input](docs/usage.md#color-and-type) update the chart and control highlights together.
+
 ## HD and Pixelated
 
 All 24 charts have an **Art variant** menu. Choose HD for smooth vector art or Pixelated for stepped lines, segmented bars, block shading and 16-by-16 sprites. Changing variants preserves the selected style, date range and counts. Use `visible={{ variantPicker: false }}` to fix the art direction while keeping the style picker.

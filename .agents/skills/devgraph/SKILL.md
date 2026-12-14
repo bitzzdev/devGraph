@@ -45,15 +45,17 @@ Serpent eats counts from left to right. Sun combines the row and scatters the di
 
 ## Animation modes and tree selectors
 
-The configuration UI supports searchable, collapsible trees and native dropdowns. There are five controls, each independently hideable, collapsible, configurable, and stretchable:
+The configuration UI supports searchable, collapsible trees and native dropdowns. There are seven controls, each independently hideable, collapsible, configurable, and stretchable:
 
+- **Date range** — supply a year of daily counts and use defaultRangeDays for the initial period. The allowedRanges presets default to 7, 30, 90 and 365 days. Use rangeDays and onRangeChange to synchronize an external selector.
+- **Color** — pass defaultColor for the starting hex value, colorPresets for named swatches and onColorChange for updates. JetBrains Mono is the default typeface. Set font="Paper Mono" for the bundled alternative.
 - **Category** — narrows artwork: `All`, `General`, `Demon Slayer`, `Original Anime`
 - **Graph style** — tree of `General/` and `Anime/<name>/` groups, alphabetical
 - **Art variant** — `HD` or `Pixelated`
 - **Animation mode** — `Style-specific` (default), `Single`, or `Off`
 - **Animation** — only shown in `Single` mode; pick one effect applied to all styles
 
-Set any control to false in `visible` (`categoryPicker`, `stylePicker`, `animationModePicker`, `animationPicker`, `variantPicker`) or hide all with `visible={{ picker: false }}`. Hidden controls preserve their values. Wrap controls with `pickerLayout="compact"` or `"stretch"`; set per-control width with `pickerWidths`.
+Set any control to false in `visible` (`rangePicker`, `colorPicker`, `hexInput`, `categoryPicker`, `stylePicker`, `animationModePicker`, `animationPicker`, `variantPicker`) or hide all with `visible={{ picker: false }}`. Hidden controls preserve their values. Wrap controls with `pickerLayout="compact"` or `"stretch"`; set per-control width with `pickerWidths`.
 
 ### Two animation modes
 

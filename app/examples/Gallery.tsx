@@ -1,6 +1,14 @@
 "use client";
 import { useState } from "react";
-import DevGraph, { groups, styles, type Style } from "../DevGraph";
+import DevGraph, {
+  groups,
+  defaultRanges,
+  typefaces,
+  fontStack,
+  normalizeHex,
+  styles,
+  type Style,
+} from "../DevGraph";
 import snapshot from "../../examples/bitzzzdev.json";
 import "./gallery.css";
 
@@ -18,14 +26,26 @@ const options = Object.entries(groups).map(([group, list]) => (
 ));
 
 export default function Gallery({
+  initialDays,
+  initialFont,
+  initialColor,
   chart,
   effect,
   variant,
 }: {
+  initialDays: number;
+  initialFont: string;
+  initialColor: string;
   chart: string;
   effect: string;
   variant: string;
 }) {
+  const [font, setFont] = useState<string>(
+    initialFont === typefaces[1] ? typefaces[1] : typefaces[0],
+  );
+  const [chartColor, setColor] = useState(
+    normalizeHex(initialColor) ?? "#57adff",
+  );
   const [art, changeArt] = useState<Style>(hasStyle(chart) ? chart : "Fire");
   const [mode, changeMode] = useState<"HD" | "Pixelated">(
     variant === "Pixelated" ? variant : "HD",
@@ -39,11 +59,18 @@ export default function Gallery({
   function sync(change: Record<string, string>) {
     history.replaceState(null, "", url(change));
   }
-  const data = points.slice(art === "Calendar" ? -365 : -30);
+  const [days, setDays] = useState<number>(
+    defaultRanges.find((d) => d === initialDays) ??
+      (art === "Calendar" ? 365 : 30),
+  );
+  const data = points.slice(-days);
   function url(change: Record<string, string>) {
     return (
       "?" +
       new URLSearchParams({
+        font,
+        days: String(days),
+        color: chartColor,
         chart: art,
         variant: mode,
         effect: selected,
@@ -52,7 +79,22 @@ export default function Gallery({
     );
   }
   return (
-    <div className="gallery">
+    <div className="gallery" style={{ fontFamily: fontStack(font) }}>
+      <select
+        className="gallery-font"
+        aria-label="Typeface"
+        value={font}
+        onChange={(e) => {
+          setFont(e.target.value);
+          sync({ font: e.target.value });
+        }}
+      >
+        {typefaces.map((name) => (
+          <option key={name} value={name}>
+            {name.replace(" Variable", "")}
+          </option>
+        ))}
+      </select>
       <a href="/">← devGraph playground</a>
       <h1>Animation gallery</h1>
       <p>
@@ -98,6 +140,7 @@ export default function Gallery({
         {selected !== "All" && (
           <div className="gallery-panel">
             <DevGraph
+              font={font}
               data={data}
               style={art}
               animationMode={
@@ -112,6 +155,16 @@ export default function Gallery({
               theme="dark"
               ui="Square"
               pickerType="tree"
+              rangeDays={days}
+              onRangeChange={(value) => {
+                setDays(value);
+                sync({ days: String(value) });
+              }}
+              defaultColor={chartColor}
+              onColorChange={(v) => {
+                setColor(v);
+                sync({ color: v });
+              }}
               visible={{ plot: false }}
               pickerWidths={{
                 categoryPicker: "16%",
@@ -167,6 +220,7 @@ export default function Gallery({
                           </small>
                         </figcaption>
                         <DevGraph
+                          font={font}
                           data={data}
                           style={art}
                           animationMode="Single"
@@ -174,7 +228,7 @@ export default function Gallery({
                           variant={mode}
                           theme="dark"
                           ui="Square"
-                          color={palette === "BW" ? "#eeeeef" : "#57adff"}
+                          color={palette === "BW" ? "#eeeeef" : chartColor}
                           visible={{ picker: false, motion: motion !== "Off" }}
                         />
                       </figure>

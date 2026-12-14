@@ -55,7 +55,7 @@ try {
         await page.waitForFunction(
           () =>
             document.querySelectorAll('.gallery-panel [aria-selected="true"]')
-              .length === 3,
+              .length === 5,
         );
         await page.evaluate(() => document.fonts.ready);
         await page.evaluate(

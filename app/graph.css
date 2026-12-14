@@ -6,7 +6,8 @@
   align-items: center;
   justify-content: center;
   gap: 6%;
-  font: 14px/2 Arial;
+  font-size: 14px;
+  line-height: 2;
   color: #66717a;
 }
 .pie svg {
@@ -634,7 +635,7 @@
   height: 2px;
 }
 [data-variant="Pixelated"] .dg-total {
-  font-family: "JetBrains Mono Variable", monospace;
+  font-family: inherit;
   font-weight: 800;
   text-shadow: 2px 2px var(--rule);
 }
@@ -2219,10 +2220,6 @@
 .dg-branch {
   position: relative;
   box-sizing: border-box;
-  --twig: #047857;
-}
-[data-theme="dark"] .dg-branch {
-  --twig: #63efc4;
 }
 .dg-branch > svg {
   position: absolute;
@@ -2232,7 +2229,7 @@
   pointer-events: none;
 }
 .dg-trace {
-  stroke: var(--twig);
+  stroke: var(--dg-accent, currentColor);
   stroke-width: 1.5;
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
@@ -2273,10 +2270,63 @@
 }
 .devgraph .dg-twig[aria-selected="true"],
 .dg-branch[data-lit="true"] .dg-twig {
-  color: var(--twig);
+  color: var(--dg-accent, currentColor);
   font-weight: 600;
 }
 .devgraph .dg-twig:focus-visible {
-  outline: 1px solid var(--twig);
+  outline: 1px solid var(--dg-accent, currentColor);
   outline-offset: -1px;
+}
+.dg-colors {
+  display: grid;
+  gap: 3px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.dg-hex {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid var(--rule);
+  padding: 0 8px;
+  background: var(--surface);
+  height: 24px;
+  box-sizing: border-box;
+}
+.dg-hex:focus-within {
+  border-color: var(--dg-accent);
+}
+.dg-hex:has([aria-invalid="true"]) {
+  border-color: #eb5757;
+}
+.dg-hex span,
+.dg-swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  flex: none;
+  background: var(--dg-accent);
+  box-shadow: inset 0 0 0 1px #8885;
+}
+.devgraph .dg-hex input {
+  color: var(--ink);
+  opacity: 1;
+  position: static;
+  outline: none;
+  border: none;
+  padding: 0;
+  background: none;
+  width: 100%;
+  height: auto;
+  font: inherit;
+  font-size: 12px;
+  min-width: 0;
+  cursor: text;
+}
+.dg-only-hex {
+  align-self: center;
+  max-width: 145px;
+}
+
+.devgraph :is(button, input, select, option, optgroup, small, code, pre, text) {
+  font-family: inherit;
 }

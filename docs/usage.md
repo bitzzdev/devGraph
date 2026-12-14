@@ -71,8 +71,35 @@ The module exports the types `Variant`, `Options`, `Point`, `Style`, `Visibility
 | hiddenIntervals | Empty array | Zero-based elemental interval indices to omit after grouping. For example, [0, 6] hides the first and seventh slots without recalculating the scale. |
 | theme | light | light or dark |
 | ui | Rounded | Rounded or Square |
-| color | Style palette | Hex color override. The monochrome preset #242629 switches to #ededed on dark backgrounds. Omit this prop for each element's native color. |
-| font | Paper Mono | Use JetBrains Mono Variable for the bundled alternative or supply a loaded CSS font family. |
+| color | Style palette | Hex color override for the plot, tree selection, branch highlights and search focus. The monochrome preset #242629 switches to #ededed on dark backgrounds. Omit this prop for each element's native color. |
+| defaultColor | Style palette | Initial color when color is omitted. Accepts three or six hex digits. |
+| colorPresets | Seven swatches | Map preset names to hex codes. |
+| onColorChange | Unset | Receives the selected six-digit hex code. |
+| font | JetBrains Mono Variable | Use "Paper Mono" for the second bundled typeface or pass a loaded CSS font family. |
+
+## Date range
+
+```tsx
+<DevGraph data={dailyCounts} defaultRangeDays={30}
+  allowedRanges={[7, 30, 90, 365]} pickerType="tree" />
+```
+
+The Date range tree shows the last 7, 30, 90 or 365 days ending on the latest supplied UTC date. Supply a full year of daily records to enable every choice. By default the component shows the full supplied period. It also keeps the current period in the list. For externally loaded data, pass `rangeDays` and update the records in `onRangeChange(days)`. With a callback, larger periods remain selectable even when the current data covers fewer days.
+
+## Color and type
+
+```tsx
+<DevGraph data={data}
+  defaultColor="#57adff"
+  colorPresets={{ Sky: "#57adff", Apricot: "#ffa461", "B&W": "#242629" }}
+  font="Paper Mono"
+  pickerType="tree"
+/>
+```
+
+Omit `font` for JetBrains Mono. The selected typeface applies to the chart, labels, tree items and form controls. The pixelated artwork uses sprite digits. [Paper Mono](https://paper.design/mono) is bundled locally under the [SIL Open Font License](../app/PaperMono-OFL.txt).
+
+Select a swatch or type a custom hex code with or without #. Six digits apply immediately. Press Enter or leave the field to expand a three-digit code. Escape cancels an incomplete edit. Invalid entries leave the previous color active. To keep a fixed color, set `color` and `visible={{ colorPicker: false, hexInput: false }}`.
 
 ## Visibility
 
@@ -81,6 +108,9 @@ Set any of these keys to false inside `visible`. Each option affects only the st
 | Key | What it controls |
 | --- | --- |
 | picker | Show or hide all dropdowns |
+| rangePicker | Show the Date range tree or dropdown |
+| colorPicker | Show the preset tree or dropdown |
+| hexInput | Show the custom color field |
 | categoryPicker | Filter artwork by category |
 | stylePicker | Select artwork |
 | animationModePicker | Select Auto, Single or Off |
@@ -113,7 +143,7 @@ For an artwork-only view, hide the text, baseline, hover details and picker.
 ## Reading the charts
 
 - Area, Line, Bars, Dots and Wave plot daily values. Wave draws a smooth curve through the points.
-- Calendar lays out Sunday-first weeks. The playground supplies 365 days.
+- Calendar lays out Sunday-first weeks. The playground follows the selected date range.
 - Pie groups values by weekday. Candles show the first, highest, lowest and last daily values in up to seven intervals. A hollow body indicates a decline.
 - Fire, Wind, Mist, Water, Flower, Moon, Sun, Thunder, Serpent, Insect, Stone, Sound, Kitsune, Koi, Spirit and Sigil split the array into up to seven consecutive intervals. For seven days each symbol represents one day. For longer ranges, interval lengths can differ by one day. Size and HD glow scale with the square root of the interval total divided by the peak total. A zero count gets no symbol. Serpent still visits that position. Animation never changes the underlying values.
 
@@ -176,6 +206,6 @@ Category defaults to All. The exported `groups` map contains General, Demon Slay
 
 Use `pickerType="tree"` (component default) for searchable category, chart and animation trees or `pickerType="native"` for dropdowns (playground default). The tree shows four rows at a time. Scroll or search to find an item, then click it or use the arrow keys and Enter. Curved branches highlight the active item. Each control can collapse independently. Set `pickerLabels={{ animationPicker: "Effect" }}` to change a label. Auto and StyleSpecific both use the registered default animation.
 
-The five dropdowns wrap and stretch by default. Set `pickerLayout="compact"` for content sizing. Optional `pickerWidths` values set each flex basis in pixels or CSS lengths. Each picker accepts its own visibility flag. Use `visible={{ picker: false }}` for a fixed chart. Set `onCategoryChange`, `onAnimationModeChange`, `onAnimationChange`, `onStyleChange` and `onVariantChange` in a client component to receive user selections. Changing a corresponding prop resets its local selection.
+The seven dropdowns wrap and stretch by default. Set `pickerLayout="compact"` for content sizing. Optional `pickerWidths` values set each flex basis in pixels or CSS lengths. Each picker accepts its own visibility flag. Use `visible={{ picker: false }}` for a fixed chart. Set `onCategoryChange`, `onAnimationModeChange`, `onAnimationChange`, `onStyleChange` and `onVariantChange` in a client component to receive user selections. Changing a corresponding prop resets its local selection.
 
 Include [LICENSE](../LICENSE) when redistributing. See [official DPPL updates](https://bitz.is-a.dev/licensepublic).

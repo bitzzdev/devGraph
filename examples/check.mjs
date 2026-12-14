@@ -171,12 +171,56 @@ try {
   await dropdown("Category").selectOption("All");
   await click("Use searchable trees");
   const tree = (name) => p.getByRole("tree", { name, exact: true });
+  await tree("Date range").getByText("7 days", { exact: true }).click();
+  assert.equal(
+    await p.locator(".ranges [aria-pressed=true]").innerText(),
+    "7D",
+  );
+  assert.equal(await p.locator(".number small").innerText(), "last 7 days");
+  await click("1Y");
+  assert.equal(
+    await tree("Date range").locator("[aria-selected=true]").innerText(),
+    "1 year",
+  );
+  await click("90D");
   await tree("Category").getByText("Demon Slayer", { exact: true }).click();
   await tree("Graph style").getByRole("searchbox").fill("mist");
   await tree("Graph style").getByText("Mist", { exact: true }).click();
   await tree("Animation").getByText("Koi · Arc", { exact: true }).click();
   assert.equal(await p.locator(".devgraph").getAttribute("data-style"), "Mist");
   assert.equal(await p.locator(".devgraph").getAttribute("data-effect"), "Koi");
+  const checkInk = async () => {
+    const ink = await p
+      .locator(".elements")
+      .evaluate((el) => getComputedStyle(el).color);
+    for (const prop of ["color", "stroke"]) {
+      const sel =
+        prop === "color" ? ".dg-twig[aria-selected=true]" : ".dg-trace";
+      const colors = await p
+        .locator(sel)
+        .evaluateAll(
+          (nodes, prop) => [
+            ...new Set(nodes.map((n) => getComputedStyle(n)[prop])),
+          ],
+          prop,
+        );
+      assert.deepEqual(colors, [ink]);
+    }
+    const search = tree("Graph style").getByRole("searchbox");
+    await search.focus();
+    assert.equal(
+      await search.evaluate((el) => getComputedStyle(el).borderTopColor),
+      ink,
+    );
+  };
+  await checkInk();
+  for (const preset of ["Orange", "Blue", "B&W"]) {
+    await click(preset);
+    await checkInk();
+  }
+  await click("Light");
+  await checkInk();
+  await click("Dark");
   await click("Category collapse");
   assert.equal(await tree("Graph style").count(), 1);
   await click("Category expand");
@@ -234,6 +278,9 @@ try {
     stylePicker: '[aria-label="Graph style"]',
     animationPicker: '[aria-label="Animation"]',
     animationModePicker: '[aria-label="Animation mode"]',
+    rangePicker: '[aria-label="Date range"]',
+    colorPicker: '[aria-label="Color"]',
+    hexInput: '[aria-label="Custom hex"]',
     variantPicker: '[aria-label="Art variant"]',
     picker: ".dg-picker",
     plot: ".elements",
