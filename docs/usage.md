@@ -69,7 +69,9 @@ The module exports the types `Variant`, `Options`, `Point`, `Style`, `Visibility
 | onStyleChange | Unset | Receives the selected style name |
 | visible | All enabled | Partial map of part names to booleans |
 | hiddenIntervals | Empty array | Zero-based elemental interval indices to omit after grouping. For example, [0, 6] hides the first and seventh slots without recalculating the scale. |
-| theme | light | light or dark |
+| theme | auto | Follow the site or set `light` or `dark` explicitly. |
+| background | Theme surface | Any CSS color, including `#161518`, `transparent` or `var(--bg)`. |
+| onBackgroundChange | Optional | Receives the selected background or the original prop on Reset. |
 | ui | Rounded | Rounded or Square |
 | color | Style palette | Hex color override for the plot, tree selection, branch highlights and search focus. The monochrome preset #242629 switches to #ededed on dark backgrounds. Omit this prop for each element's native color. |
 | defaultColor | Style palette | Initial color when color is omitted. Accepts three or six hex digits. |
@@ -109,6 +111,7 @@ Set any of these keys to false inside `visible`. Each option affects only the st
 | --- | --- |
 | picker | Show or hide all dropdowns |
 | rangePicker | Show the Date range tree or dropdown |
+| backgroundPicker | Show the background presets, reset and custom hex field independently of plot color. |
 | colorPicker | Show the preset tree or dropdown |
 | hexInput | Show the custom color field |
 | categoryPicker | Filter artwork by category |
@@ -209,3 +212,11 @@ Use `pickerType="tree"` (component default) for searchable category, chart and a
 The seven dropdowns wrap and stretch by default. Set `pickerLayout="compact"` for content sizing. Optional `pickerWidths` values set each flex basis in pixels or CSS lengths. Each picker accepts its own visibility flag. Use `visible={{ picker: false }}` for a fixed chart. Set `onCategoryChange`, `onAnimationModeChange`, `onAnimationChange`, `onStyleChange` and `onVariantChange` in a client component to receive user selections. Changing a corresponding prop resets its local selection.
 
 Include [LICENSE](../LICENSE) when redistributing. See [official DPPL updates](https://bitz.is-a.dev/licensepublic).
+
+## Matching a host website
+
+```tsx
+<DevGraph data={data} theme="auto" background="var(--bg)" />
+```
+
+Auto watches the document root and body for `data-theme="dark"`, `data-theme="light"`, or the classes `dark` and `light`. It then checks the root CSS color scheme and finally the system preference. Changes apply without reloading. Omit `background` for theme-specific defaults. For a fixed surface use `background="#161518"` and `visible={{ backgroundPicker: false }}`. Select a contrasting text theme for a fixed color.

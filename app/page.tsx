@@ -106,6 +106,7 @@ export default function Page() {
   const [repos, set] = useState<Repo[]>([]),
     [index, select] = useState(-1),
     [style, change] = useState<Style>("Area"),
+    [background, setBackground] = useState(""),
     [color, paint] = useState<string>(colors.Emerald),
     [range, period] = useState(90),
     [modal, show] = useState(""),
@@ -164,7 +165,7 @@ export default function Page() {
   animation="${animation}"
   variant="${variant}"
   defaultRangeDays={${range}}
-  defaultColor="${color}"
+  defaultColor="${color}"${background ? `\n  background="${background}"` : ""}
   theme="${theme}"
   ui="${ui}"
   font="${font}"
@@ -295,6 +296,7 @@ export default function Page() {
                 rangeDays: range,
                 onRangeChange: period,
                 onColorChange: paint,
+                onBackgroundChange: setBackground,
                 onStyleChange: choose,
                 category,
                 pickerType: tree ? "tree" : "native",
