@@ -593,7 +593,7 @@
 }
 .dg-scroll .elements {
   width: auto;
-  min-width: max-content;
+  min-width: 486px;
 }
 .dg-scroll .elements > div {
   min-width: 66px;
@@ -2185,4 +2185,25 @@
 .devgraph[data-effect="Sun"][data-adapted="true"] .dg-content * {
   animation-duration: 6s;
   animation-delay: 0s !important;
+}
+.dg-selects .dg-control {
+  flex: 0 1 168px;
+  max-width: 100%;
+  margin-top: 10px;
+}
+.dg-selects[data-layout="stretch"] .dg-control {
+  flex: 1 1 160px;
+}
+.devgraph .dg-control .dg-picker {
+  width: 100%;
+  margin: 0;
+  padding: 8px;
+  font-size: 13px;
+  box-sizing: border-box;
+}
+.devgraph .dg-treeselect input {
+  position: static;
+  opacity: 1;
+  height: auto;
+  box-sizing: border-box;
 }

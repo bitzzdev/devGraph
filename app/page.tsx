@@ -84,6 +84,7 @@ export default function Page() {
   const [variant, setVariant] = useState<"HD" | "Pixelated">("HD");
   const [visible, showPart] = useState<Visibility>({});
   const [category, setCategory] = useState<Category>("All");
+  const [tree, setTree] = useState(false);
   const [animationMode, setAnimationMode] = useState<AnimationMode>("Auto");
   const [animation, setAnimation] = useState<Style>("Serpent");
   function choose(name: Style) {
@@ -155,6 +156,7 @@ export default function Page() {
   data={data}
   style="${style}"
   category="${category}"
+  pickerType="${tree ? "tree" : "native"}"
   animationMode="${animationMode}"
   animation="${animation}"
   variant="${variant}"
@@ -181,6 +183,7 @@ export default function Page() {
           </strong>
           <span className="slash">/</span>
           <span className="crumb">Playground</span>
+          <a href="/examples">Examples</a>
           <button className="docs" onClick={() => show("Documentation")}>
             <BookOpen /> Docs
           </button>
@@ -285,11 +288,13 @@ export default function Page() {
                 visible,
                 onStyleChange: choose,
                 category,
+                pickerType: tree ? "tree" : "native",
                 animationMode,
                 animation,
                 onCategoryChange: setCategory,
                 onAnimationChange: setAnimation,
-                onAnimationModeChange: (value: string) => setAnimationMode(value as AnimationMode),
+                onAnimationModeChange: (value: string) =>
+                  setAnimationMode(value as AnimationMode),
                 variant,
                 onVariantChange: setVariant,
               }}
@@ -307,6 +312,13 @@ export default function Page() {
               <CodeXml /> Get code
             </button>
           </section>
+          <button
+            type="button"
+            aria-pressed={tree}
+            onClick={() => setTree(!tree)}
+          >
+            {tree ? "Use dropdowns" : "Use searchable trees"}
+          </button>
           <details className="dg-options">
             <summary>Visible graph parts</summary>
             <div>

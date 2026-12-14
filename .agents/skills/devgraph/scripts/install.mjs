@@ -14,6 +14,8 @@ const source = checkout
     : fileURLToPath(new URL("../../../../app/", import.meta.url));
 const names = [
   "DevGraph.tsx",
+  "TreeSelect.tsx",
+  "registry.ts",
   "Elements.tsx",
   "Sprites.tsx",
   "graph.css",

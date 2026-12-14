@@ -1,32 +1,90 @@
-# GitHub contributions · @bitzzzdev
+# devGraph animation examples
 
-[48 animated GIFs](animated/README.md) · [Static previews](showcase/README.md)
+Each GIF pairs blue with black and white. The [snapshot](bitzzzdev.json) comes from [@bitzzzdev’s public GitHub contributions](https://github.com/bitzzzdev) through December 13, 2026. Calendar uses 365 days. The other charts use the last 30. Contributions include activity beyond commits.
 
-The 150 classic chart screenshots use [@bitzzzdev’s public GitHub activity](https://github.com/bitzzzdev) from December 14, 2025 through December 13, 2026. The [snapshot](bitzzzdev.json) contains 1,065 contributions across repositories, including activity beyond commits.
+## Browse every combination
 
-Choose a style for all six colors and available ranges. Calendar always shows one year.
+Start the app from the repository root with Node.js 24.
 
-| Style | 7 days | 30 days | 90 days | 1 year |
-| --- | --- | --- | --- | --- |
-| [Area](area/README.md) | [7d](area/README.md#7d) | [30d](area/README.md#30d) | [90d](area/README.md#90d) | [1y](area/README.md#1y) |
-| [Line](line/README.md) | [7d](line/README.md#7d) | [30d](line/README.md#30d) | [90d](line/README.md#90d) | [1y](line/README.md#1y) |
-| [Bars](bars/README.md) | [7d](bars/README.md#7d) | [30d](bars/README.md#30d) | [90d](bars/README.md#90d) | [1y](bars/README.md#1y) |
-| [Candles](candles/README.md) | [7d](candles/README.md#7d) | [30d](candles/README.md#30d) | [90d](candles/README.md#90d) | [1y](candles/README.md#1y) |
-| [Pie](pie/README.md) | [7d](pie/README.md#7d) | [30d](pie/README.md#30d) | [90d](pie/README.md#90d) | [1y](pie/README.md#1y) |
-| [Calendar](calendar/README.md) | — | — | — | [1y](calendar/README.md#1y) |
-| [Dots](dots/README.md) | [7d](dots/README.md#7d) | [30d](dots/README.md#30d) | [90d](dots/README.md#90d) | [1y](dots/README.md#1y) |
+```sh
+npm ci
+npm run build
+npm start
+```
 
-![30-day area chart in emerald](area/30d-emerald.png)
-![One-year contribution calendar in violet](calendar/1y-violet.png)
+Open [the local gallery](http://localhost:3000/examples). Choose a chart and art variant to compare all animations, or select an effect to isolate it. The URL preserves the selection. Try [Calendar with Serpent](http://localhost:3000/examples?chart=Calendar&effect=Serpent&variant=Pixelated) or [Koi with Sun](http://localhost:3000/examples?chart=Koi&effect=Sun&variant=HD).
 
-## Reproduce the gallery
+The live gallery renders 24 charts × 24 animations × 2 art variants × 2 palettes. The files below show the 48 matching chart and effect pairs, each with both palettes. The live component honors reduced motion. GIFs loop independently.
 
-Run `npm ci`, `npx playwright install chromium`, then `npm run dev`. In another terminal run `npm run examples` at the repository root. Set BASE_URL for a different server or CHROMIUM_PATH for an existing Chromium installation.
+## Mixed examples
 
-Playwright fixes the clock at the snapshot date, supplies the stored counts through a mocked activity response, checks totals, and labels each chart with its source and preset. The custom color picker accepts arbitrary hex values outside this preset gallery.
+### Calendar with Serpent · Pixelated
 
-Run `SHOWCASE=1 npm run examples` for the 48 dark previews. The regular command captures all 558 style, preset color and range combinations. Set CAPTURE_STYLES to a comma-separated list to limit it to selected styles.
+![Calendar with Serpent](gallery/Calendar-Serpent-Pixelated.gif)
 
-With FFmpeg installed, run `GIFS=1 npm run examples` to rebuild the animated gallery. Playwright samples CSS animations at 48 points per loop. The four-second GIFs synchronize motion cycles for clean loops, so playback speed can differ from the live graph.
+### Koi with Sun · HD
 
-The animated and static galleries include 24 HD and Pixelated pairs. Use `VARIANT=Pixelated GIFS=1 npm run examples` to regenerate only the pixelated charts or `VARIANT=HD GIFS=1 npm run examples` for HD.
+![Koi with Sun](gallery/Koi-Sun-HD.gif)
+
+## Render GIFs
+
+Install FFmpeg on your PATH and run these commands in another terminal with the app running. Playwright samples 32 frames over one loop. FFmpeg encodes a four-second GIF at 8 fps.
+
+```sh
+npx playwright install chromium
+
+# Regenerate the 48 GIFs linked below
+npm run examples
+
+# Export one pair
+CHART=Calendar EFFECT=Serpent VARIANT=Pixelated OUT=exports npm run examples
+
+CHART=Koi EFFECT=Sun VARIANT=HD OUT=exports npm run examples
+
+# Compare every effect on Fire in both art variants
+CHART=Fire EFFECT=All OUT=exports npm run examples
+
+# Render all 1,152 two-palette GIFs locally
+EFFECT=All OUT=exports npm run examples
+```
+
+Use the case-sensitive chart names below for CHART and EFFECT. Omit EFFECT to follow the chart. Omit VARIANT for both HD and Pixelated. OUT defaults to examples/gallery. Existing matching files are replaced. Set BASE_URL for a different server and CHROMIUM_PATH for a system browser. The full export can take hours. To check the live gallery without encoding GIFs, run `node examples/gallery-check.mjs`.
+
+## General
+
+| Chart | HD | Pixelated |
+| --- | --- | --- |
+| Area | ![Area HD in blue and B&W](gallery/Area-Area-HD.gif) | ![Area Pixelated in blue and B&W](gallery/Area-Area-Pixelated.gif) |
+| Bars | ![Bars HD in blue and B&W](gallery/Bars-Bars-HD.gif) | ![Bars Pixelated in blue and B&W](gallery/Bars-Bars-Pixelated.gif) |
+| Calendar | ![Calendar HD in blue and B&W](gallery/Calendar-Calendar-HD.gif) | ![Calendar Pixelated in blue and B&W](gallery/Calendar-Calendar-Pixelated.gif) |
+| Candles | ![Candles HD in blue and B&W](gallery/Candles-Candles-HD.gif) | ![Candles Pixelated in blue and B&W](gallery/Candles-Candles-Pixelated.gif) |
+| Dots | ![Dots HD in blue and B&W](gallery/Dots-Dots-HD.gif) | ![Dots Pixelated in blue and B&W](gallery/Dots-Dots-Pixelated.gif) |
+| Line | ![Line HD in blue and B&W](gallery/Line-Line-HD.gif) | ![Line Pixelated in blue and B&W](gallery/Line-Line-Pixelated.gif) |
+| Pie | ![Pie HD in blue and B&W](gallery/Pie-Pie-HD.gif) | ![Pie Pixelated in blue and B&W](gallery/Pie-Pie-Pixelated.gif) |
+| Wave | ![Wave HD in blue and B&W](gallery/Wave-Wave-HD.gif) | ![Wave Pixelated in blue and B&W](gallery/Wave-Wave-Pixelated.gif) |
+
+## Demon Slayer
+
+| Chart | HD | Pixelated |
+| --- | --- | --- |
+| Fire | ![Fire HD in blue and B&W](gallery/Fire-Fire-HD.gif) | ![Fire Pixelated in blue and B&W](gallery/Fire-Fire-Pixelated.gif) |
+| Flower | ![Flower HD in blue and B&W](gallery/Flower-Flower-HD.gif) | ![Flower Pixelated in blue and B&W](gallery/Flower-Flower-Pixelated.gif) |
+| Insect | ![Insect HD in blue and B&W](gallery/Insect-Insect-HD.gif) | ![Insect Pixelated in blue and B&W](gallery/Insect-Insect-Pixelated.gif) |
+| Mist | ![Mist HD in blue and B&W](gallery/Mist-Mist-HD.gif) | ![Mist Pixelated in blue and B&W](gallery/Mist-Mist-Pixelated.gif) |
+| Moon | ![Moon HD in blue and B&W](gallery/Moon-Moon-HD.gif) | ![Moon Pixelated in blue and B&W](gallery/Moon-Moon-Pixelated.gif) |
+| Serpent | ![Serpent HD in blue and B&W](gallery/Serpent-Serpent-HD.gif) | ![Serpent Pixelated in blue and B&W](gallery/Serpent-Serpent-Pixelated.gif) |
+| Sound | ![Sound HD in blue and B&W](gallery/Sound-Sound-HD.gif) | ![Sound Pixelated in blue and B&W](gallery/Sound-Sound-Pixelated.gif) |
+| Stone | ![Stone HD in blue and B&W](gallery/Stone-Stone-HD.gif) | ![Stone Pixelated in blue and B&W](gallery/Stone-Stone-Pixelated.gif) |
+| Sun | ![Sun HD in blue and B&W](gallery/Sun-Sun-HD.gif) | ![Sun Pixelated in blue and B&W](gallery/Sun-Sun-Pixelated.gif) |
+| Thunder | ![Thunder HD in blue and B&W](gallery/Thunder-Thunder-HD.gif) | ![Thunder Pixelated in blue and B&W](gallery/Thunder-Thunder-Pixelated.gif) |
+| Water | ![Water HD in blue and B&W](gallery/Water-Water-HD.gif) | ![Water Pixelated in blue and B&W](gallery/Water-Water-Pixelated.gif) |
+| Wind | ![Wind HD in blue and B&W](gallery/Wind-Wind-HD.gif) | ![Wind Pixelated in blue and B&W](gallery/Wind-Wind-Pixelated.gif) |
+
+## Original Anime
+
+| Chart | HD | Pixelated |
+| --- | --- | --- |
+| Kitsune | ![Kitsune HD in blue and B&W](gallery/Kitsune-Kitsune-HD.gif) | ![Kitsune Pixelated in blue and B&W](gallery/Kitsune-Kitsune-Pixelated.gif) |
+| Koi | ![Koi HD in blue and B&W](gallery/Koi-Koi-HD.gif) | ![Koi Pixelated in blue and B&W](gallery/Koi-Koi-Pixelated.gif) |
+| Sigil | ![Sigil HD in blue and B&W](gallery/Sigil-Sigil-HD.gif) | ![Sigil Pixelated in blue and B&W](gallery/Sigil-Sigil-Pixelated.gif) |
+| Spirit | ![Spirit HD in blue and B&W](gallery/Spirit-Spirit-HD.gif) | ![Spirit Pixelated in blue and B&W](gallery/Spirit-Spirit-Pixelated.gif) |

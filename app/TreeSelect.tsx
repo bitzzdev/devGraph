@@ -1,5 +1,11 @@
 "use client";
-import { useCallback, useMemo, useRef, useState, type ReactElement } from "react";
+import {
+  useCallback,
+  useMemo,
+  useRef,
+  useState,
+  type ReactElement,
+} from "react";
 import { ChevronDown, ChevronUp, Search, X } from "lucide-react";
 
 export type TreeItem = {
@@ -50,14 +56,16 @@ function defaultRenderNode(
   },
 ): ReactElement {
   const { selected, disabled, toggle, hasChildren, collapsed } = ctx;
-  const isFolder = hasChildren && !item.disabled;
+
   return (
     <button
       type="button"
       role="treeitem"
       aria-selected={selected}
       aria-disabled={disabled || undefined}
-      onClick={item.disabled ? undefined : toggle}
+      disabled={disabled}
+      aria-expanded={hasChildren ? !collapsed : undefined}
+      onClick={toggle}
       onMouseDown={(e) => {
         if (item.disabled) e.preventDefault();
       }}
@@ -70,11 +78,11 @@ function defaultRenderNode(
         paddingTop: 5,
         paddingBottom: 5,
         fontSize: 13,
-        color: disabled ? "#9aa0ab" : selected ? "#00865d" : "#151619",
+        color: disabled ? "#9aa0ab" : selected ? "#00865d" : "var(--ink)",
         background: selected ? "#e7f6f1" : "transparent",
         border: "none",
         borderRadius: 6,
-        cursor: item.disabled || isFolder ? "pointer" : "not-allowed",
+        cursor: disabled ? "not-allowed" : "pointer",
         textAlign: "left",
         textDecoration: disabled ? "line-through" : "none",
         transition: "background 0.08s ease",
@@ -106,9 +114,8 @@ export function TreeSelect({
 }: TreeSelectProps) {
   const [query, setQuery] = useState("");
   const [focused, setFocused] = useState(false);
-  const [collapsed, setCollapsed] = useState<Record<string, boolean>>(
-    collapsedProp,
-  );
+  const [collapsed, setCollapsed] =
+    useState<Record<string, boolean>>(collapsedProp);
   const activeIndexRef = useRef(-1);
   const listRef = useRef<HTMLDivElement>(null);
 
@@ -131,8 +138,7 @@ export function TreeSelect({
           item.value.toLowerCase().includes(q);
 
         let descendantMatched = false;
-        let childRows: { item: TreeItem; depth: number; path: string }[] =
-          [];
+        let childRows: { item: TreeItem; depth: number; path: string }[] = [];
 
         if (item.children && item.children.length > 0) {
           const recursiveResult = walk(
@@ -146,7 +152,7 @@ export function TreeSelect({
               r.item.label.toLowerCase().includes(q) ||
               r.item.value.toLowerCase().includes(q),
           );
-          childRows = recursiveResult.filter((r) => r.depth === depth + 1);
+          childRows = recursiveResult;
         }
 
         const show = matchesQuery || forceShow || descendantMatched;
@@ -156,7 +162,7 @@ export function TreeSelect({
 
         const isFolder = item.children && item.children.length > 0;
         const isCollapsed = !!collapsed[p];
-        if (isFolder && !isCollapsed && (matchesQuery || forceShow)) {
+        if (isFolder && (!isCollapsed || !!q)) {
           rows.push(...childRows);
         }
       });
@@ -194,9 +200,12 @@ export function TreeSelect({
       } else if (e.key === "ArrowUp") {
         e.preventDefault();
         next = Math.max(next - 1, 0);
-      } else if (e.key === "Enter" || e.key === " ") {
+      } else if (e.key === "Enter") {
         e.preventDefault();
-        const row = rows[next < 0 ? 0 : next];
+        const row =
+          next < 0 && query
+            ? rows.find((r) => !r.item.children?.length)
+            : rows[next < 0 ? 0 : next];
         if (row) {
           const hasKids = row.item.children && row.item.children.length > 0;
           if (hasKids && !row.item.disabled) {
@@ -212,11 +221,7 @@ export function TreeSelect({
         const row = rows[next < 0 ? 0 : next];
         if (row) {
           const hasKids = row.item.children && row.item.children.length > 0;
-          if (
-            hasKids &&
-            isCollapsed(row.path) &&
-            !row.item.disabled
-          ) {
+          if (hasKids && isCollapsed(row.path) && !row.item.disabled) {
             e.preventDefault();
             toggleNode(row.path);
           }
@@ -241,7 +246,7 @@ export function TreeSelect({
       }
       activeIndexRef.current = next;
     },
-    [rows, toggleNode, selectItem, isCollapsed],
+    [query, rows, toggleNode, selectItem, isCollapsed],
   );
 
   const handleFocus = () => setFocused(true);
@@ -253,8 +258,7 @@ export function TreeSelect({
       aria-label={ariaLabel}
       aria-multiselectable="false"
       style={{
-        width:
-          typeof width === "number" ? width + "px" : width ?? "100%",
+        width: typeof width === "number" ? width + "px" : (width ?? "100%"),
         maxWidth: "100%",
         display: "flex",
         flexDirection: "column",
@@ -279,7 +283,10 @@ export function TreeSelect({
             aria-label={ariaLabel + " search"}
             type="text"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => {
+              activeIndexRef.current = -1;
+              setQuery(e.target.value);
+            }}
             onFocus={handleFocus}
             onBlur={handleBlur}
             onKeyDown={handleKeyDown}
@@ -351,8 +358,7 @@ export function TreeSelect({
           </div>
         ) : (
           rows.map((row) => {
-            const isFolder =
-              row.item.children && row.item.children.length > 0;
+            const isFolder = row.item.children && row.item.children.length > 0;
             const selected = isSelected(row.item.value);
             const disabledItem = !!row.item.disabled || disabled;
             return (
@@ -368,7 +374,12 @@ export function TreeSelect({
                 {renderNode(row.item, {
                   selected,
                   disabled: disabledItem,
-                  toggle: () => toggleNode(row.path),
+                  toggle: () => {
+                    if (!disabledItem) {
+                      if (isFolder) toggleNode(row.path);
+                      else selectItem(row.item.value);
+                    }
+                  },
                   hasChildren: isFolder,
                   collapsed: isCollapsed(row.path),
                 })}

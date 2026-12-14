@@ -44,8 +44,12 @@ try {
   const variant = p.getByRole("combobox", { name: "Art variant" });
   await p.setViewportSize({ width: 1200, height: 950 });
   const effects = new Set();
-  const allStyles = await picker.locator("option").allTextContents();
-  const classic = allStyles.slice(0, 8);
+  const allStyles = await picker
+    .locator("option")
+    .evaluateAll((nodes) => nodes.map((n) => n.value));
+  const classic = await picker
+    .locator('optgroup[label="General"] option')
+    .allTextContents();
   for (const style of allStyles) {
     await picker.selectOption(style);
     for (const mode of ["HD", "Pixelated"]) {
@@ -165,6 +169,20 @@ try {
   await picker.selectOption("Line");
   assert.ok((await tracks()).includes("dg-eat-chart"));
   await dropdown("Category").selectOption("All");
+  await click("Use searchable trees");
+  const tree = (name) => p.getByRole("tree", { name, exact: true });
+  await tree("Category").getByText("Demon Slayer", { exact: true }).click();
+  await tree("Graph style").getByRole("searchbox").fill("mist");
+  await tree("Graph style").getByText("Mist", { exact: true }).click();
+  await tree("Animation").getByText("Koi · Arc", { exact: true }).click();
+  assert.equal(await p.locator(".devgraph").getAttribute("data-style"), "Mist");
+  assert.equal(await p.locator(".devgraph").getAttribute("data-effect"), "Koi");
+  await click("Category collapse");
+  assert.equal(await tree("Graph style").count(), 1);
+  await click("Category expand");
+  await click("Use dropdowns");
+  await dropdown("Category").selectOption("All");
+
   for (const art of ["HD", "Pixelated"]) {
     await variant.selectOption(art);
     for (const style of allStyles) {

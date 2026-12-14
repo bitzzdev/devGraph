@@ -44,4 +44,4 @@ npx playwright install chromium
 node examples/check.mjs
 ```
 
-Set BASE_URL to target a different server and CHROMIUM_PATH to use an installed Chromium binary. See the [capture guide](../examples/README.md) for screenshot and GIF commands.
+Set BASE_URL to target a different server and CHROMIUM_PATH to use an installed Chromium binary. See the [capture guide](../examples/README.md) for the live gallery and GIF commands.

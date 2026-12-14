@@ -19,7 +19,7 @@ import {
   type AnimationDef,
   type StyleDef,
 } from "./registry";
-import { useCallback, useId, useState, type ReactElement } from "react";
+import { Fragment, useId, useState, type ReactElement } from "react";
 
 export type Point = { date: string; value: number };
 
@@ -110,6 +110,8 @@ export type Options = {
   allowedVariants?: readonly Variant[];
   allowedAnimationModes?: readonly ("Auto" | AnimationMode | "Off")[];
   pickerLayout?: "compact" | "stretch";
+  pickerType?: "tree" | "native";
+  pickerLabels?: Partial<Record<Picker, string>>;
   pickerWidths?: Partial<Record<Picker, string | number>>;
   onCategoryChange?: (value: Category) => void;
   onAnimationModeChange?: (value: string) => void;
@@ -153,7 +155,7 @@ function useChoice<T extends string>(initial: T, notify?: (value: T) => void) {
 
 /** A single configuration control, independently collapsible and hideable. */
 function Control({
-  key,
+  controlId: key,
   label,
   children,
   visible,
@@ -161,7 +163,7 @@ function Control({
   setCollapsed,
   width,
 }: {
-  key: Picker;
+  controlId: Picker;
   label: string;
   children: ReactElement | null;
   visible: Visibility;
@@ -176,7 +178,7 @@ function Control({
     <div
       className="dg-control"
       style={{
-        flexBasis: typeof width === 'number' ? width + 'px' : width,
+        flexBasis: typeof width === "number" ? width + "px" : width,
         minWidth: 0,
         display: "flex",
         flexDirection: "column",
@@ -186,7 +188,7 @@ function Control({
     >
       <button
         type="button"
-        aria-pressed={!isCollapsed}
+        aria-expanded={!isCollapsed}
         aria-label={`${label} ${isCollapsed ? "expand" : "collapse"}`}
         onClick={() => setCollapsed(key, !isCollapsed)}
         style={{
@@ -230,11 +232,13 @@ export default function DevGraph({
   animation = "Serpent",
   allowedAnimations = styles,
   allowedVariants = ["HD", "Pixelated"],
-  allowedAnimationModes = ["Auto", "StyleSpecific", "Single", "Off"],
+  allowedAnimationModes = ["Auto", "Single", "Off"],
   onCategoryChange,
   onAnimationChange,
   onAnimationModeChange,
   pickerLayout = "stretch",
+  pickerType = "tree",
+  pickerLabels = {},
   pickerWidths = {},
   theme = "light",
   ui = "Rounded",
@@ -255,9 +259,9 @@ export default function DevGraph({
     onAnimationModeChange as (v: string) => void,
   );
   const [single, setSingle] = useChoice(animation, onAnimationChange);
-  const [controlCollapsed, setControlCollapsed] = useState<Record<string, boolean>>(
-    {},
-  );
+  const [controlCollapsed, setControlCollapsed] = useState<
+    Record<string, boolean>
+  >({});
 
   const categories: Category[] = [
     "All",
@@ -280,7 +284,7 @@ export default function DevGraph({
   ) as readonly AnimationMode[];
   const action = allowedModes.includes(normalizedMode)
     ? normalizedMode
-    : (allowedModes[0] ?? "StyleSpecific");
+    : (allowedModes[0] ?? "Off");
 
   const selected = allowedAnimations.includes(single)
     ? single
@@ -293,17 +297,73 @@ export default function DevGraph({
   if (action === "Off") {
     effect = "none";
   } else if (action === "Single") {
-    effect = effectForAnimation(defaultAnimationForStyle(selected));
+    effect = selected
+      ? effectForAnimation(defaultAnimationForStyle(selected))
+      : "none";
   } else {
     // Style-specific: each visual style uses its own default animation.
     effect = effectForAnimation(defaultAnimationForStyle(current));
   }
 
   /** Build the style tree for the picker (General/ and Anime/<name>/ groups). */
-  const styleTree = buildStyleTree(allowedStyles);
+  const styleTree = buildStyleTree(choices);
 
   /** Build the animation tree from the registry (always all animations). */
-  const animationTree = buildAnimationTree();
+  const animationTree = buildStyleTree(allowedAnimations);
+  const labels = new Map(buildAnimationTree().map((a) => [a.value, a.label]));
+  function nameEffects(nodes: typeof animationTree) {
+    for (const node of nodes)
+      if (node.children) nameEffects(node.children);
+      else
+        node.label =
+          labels.get(defaultAnimationForStyle(node.value)) ?? node.label;
+  }
+  nameEffects(animationTree);
+  function menu(
+    key: Picker,
+    label: string,
+    value: string,
+    items: readonly TreeItem[],
+    change: (value: string) => void,
+  ) {
+    const title = pickerLabels[key] ?? label;
+    if (pickerType === "tree")
+      return (
+        <TreeSelect
+          ariaLabel={title}
+          value={value}
+          items={items}
+          onChange={change}
+        />
+      );
+    function options(nodes: readonly TreeItem[]): ReactElement[] {
+      return nodes.map((n) =>
+        n.children ? (
+          n.children.some((c) => c.children) ? (
+            <Fragment key={n.value}>{options(n.children)}</Fragment>
+          ) : (
+            <optgroup key={n.value} label={n.label}>
+              {options(n.children)}
+            </optgroup>
+          )
+        ) : (
+          <option key={n.value} value={n.value}>
+            {n.label}
+          </option>
+        ),
+      );
+    }
+    return (
+      <select
+        className="dg-picker"
+        aria-label={title}
+        value={value}
+        onChange={(e) => change(e.target.value)}
+      >
+        {options(items)}
+      </select>
+    );
+  }
 
   /** Collapsible control helper bound to this instance's collapse state. */
   const control = (
@@ -314,13 +374,12 @@ export default function DevGraph({
   ) => (
     <Control
       key={key}
-      label={label}
+      controlId={key}
+      label={pickerLabels[key] ?? label}
       children={children}
       visible={visible}
       collapsed={controlCollapsed}
-      setCollapsed={(p, v) =>
-        setControlCollapsed((c) => ({ ...c, [p]: v }))
-      }
+      setCollapsed={(p, v) => setControlCollapsed((c) => ({ ...c, [p]: v }))}
       width={width}
     />
   );
@@ -336,9 +395,10 @@ export default function DevGraph({
       className="devgraph"
       data-theme={theme}
       data-motion={
-        visible.motion !== false && action !== "Off" && !!effect
+        visible.motion !== false && action !== "Off" && effect !== "none"
       }
       data-effect={effect}
+      data-adapted={effect !== current}
       data-style={current}
       data-variant={mode}
       data-ui={ui}
@@ -349,54 +409,26 @@ export default function DevGraph({
         {control(
           "categoryPicker",
           "Category",
-          <div style={{ width: "100%" }}>
-            <TreeSelect
-              value={active}
-              onChange={(c) => {
-                setFilter(c as Category);
-                onCategoryChange?.(c as Category);
-                if (c !== "All" && !groups[c as keyof typeof groups].includes(current)) {
-                  const next = groups[c as keyof typeof groups].find((x) =>
-                    allowedStyles.includes(x),
-                  );
-                  if (next) {
-                    select(next);
-                    onStyleChange?.(next);
-                  }
-                }
-              }}
-              items={[
-                { value: "All", label: "All styles" },
-                ...buildStyleTree(allowedStyles).map((g) => ({
-                  value: g.value,
-                  label: g.label,
-                  children: g.children?.map((s) => ({
-                    value: s.value,
-                    label: s.label,
-                  })),
-                })),
-              ] as readonly TreeItem[]}
-              ariaLabel="Chart category"
-              width={pickerWidths.categoryPicker}
-            />
-          </div>,
+          menu(
+            "categoryPicker",
+            "Category",
+            active,
+            categories.map((value) => ({ value, label: value })),
+            (value) => {
+              const c = value as Category;
+              setFilter(c);
+              if (c !== "All" && !groups[c].includes(current))
+                select(groups[c].find((x) => allowedStyles.includes(x))!);
+            },
+          ),
           pickerWidths.categoryPicker,
         )}
         {control(
           "stylePicker",
           "Graph style",
-          <div style={{ width: "100%" }}>
-            <TreeSelect
-              value={current}
-              onChange={(v) => {
-                select(v as Style);
-                onStyleChange?.(v as Style);
-              }}
-              items={styleTree}
-              ariaLabel="Graph style"
-              width={pickerWidths.stylePicker}
-            />
-          </div>,
+          menu("stylePicker", "Graph style", current, styleTree, (v) =>
+            select(v as Style),
+          ),
           pickerWidths.stylePicker,
         )}
         {control(
@@ -405,7 +437,7 @@ export default function DevGraph({
           <div style={{ width: "100%" }}>
             <select
               className="dg-picker"
-              aria-label="Art variant"
+              aria-label={pickerLabels.variantPicker ?? "Art variant"}
               value={mode}
               onChange={(e) => setArt(e.target.value as Variant)}
               style={{ width: "100%" }}
@@ -425,17 +457,19 @@ export default function DevGraph({
           <div style={{ width: "100%" }}>
             <select
               className="dg-picker"
-              aria-label="Animation mode"
-              value={motion}
+              aria-label={pickerLabels.animationModePicker ?? "Animation mode"}
+              value={
+                allowedAnimationModes.includes(motion as AnimationMode)
+                  ? motion
+                  : allowedAnimationModes[0]
+              }
               onChange={(e) => {
                 setMotion(e.target.value as "Auto" | AnimationMode | "Off");
-                onAnimationModeChange?.(e.target.value);
               }}
               style={{ width: "100%" }}
             >
               {allowedAnimationModes.map((m) => {
-                const label =
-                  m === "Auto" ? "Style-specific (Auto)" : m;
+                const label = m === "Auto" ? "Style-specific (Auto)" : m;
                 return (
                   <option key={m} value={m}>
                     {label}
@@ -446,25 +480,16 @@ export default function DevGraph({
           </div>,
           pickerWidths.animationModePicker,
         )}
-        {action === "Single" && (
+        {action === "Single" &&
+          selected &&
           control(
             "animationPicker",
-            "Shared animation",
-            <div style={{ width: "100%" }}>
-              <TreeSelect
-                value={selected}
-                onChange={(v) => {
-                  setSingle(v as Style);
-                  onAnimationChange?.(v as Style);
-                }}
-                items={animationTree}
-                ariaLabel="Shared animation"
-                width={pickerWidths.animationPicker}
-              />
-            </div>,
+            "Animation",
+            menu("animationPicker", "Animation", selected, animationTree, (v) =>
+              setSingle(v as Style),
+            ),
             pickerWidths.animationPicker,
-          )
-        )}
+          )}
       </div>
       {visible.plot !== false && (
         <div
@@ -479,9 +504,7 @@ export default function DevGraph({
               {...props}
               style={current}
               visible={visible}
-              color={
-                theme === "dark" && ink === "#242629" ? "#ededed" : ink
-              }
+              color={theme === "dark" && ink === "#242629" ? "#ededed" : ink}
             />
           </div>
           {overlay &&
@@ -660,8 +683,7 @@ function Plot({
           .join(" ")
       : "";
   const h = hover !== undefined && hover < m ? hover : undefined;
-  const label = (i: number) =>
-    fmt((candle ? chartGroups[i][0] : data[i]).date);
+  const label = (i: number) => fmt((candle ? chartGroups[i][0] : data[i]).date);
   return (
     <div
       style={{

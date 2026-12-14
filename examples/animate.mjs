@@ -7,7 +7,7 @@ export async function animate(card, path) {
   await page.evaluate(() => document.fonts.ready);
   const clip = await card.boundingBox();
   const frames = [];
-  for (let i = 0; i < 48; i++) {
+  for (let i = 0; i < 32; i++) {
     const tracks = await card.evaluate((node, t) => {
       const animations = node.getAnimations({ subtree: true });
       for (const animation of animations) {
@@ -31,7 +31,7 @@ export async function animate(card, path) {
         animation.currentTime = t * duration * cycles;
       }
       return animations.length;
-    }, i / 48);
+    }, i / 32);
     assert.ok(tracks > 0, path);
     frames.push(await page.screenshot({ clip }));
   }
@@ -43,7 +43,7 @@ export async function animate(card, path) {
       "error",
       "-y",
       "-framerate",
-      "12",
+      "8",
       "-f",
       "image2pipe",
       "-vcodec",
@@ -53,7 +53,7 @@ export async function animate(card, path) {
       "-filter_complex_threads",
       "1",
       "-filter_complex",
-      "scale=720:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=128[p];[b][p]paletteuse=dither=none",
+      "scale=960:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=128[p];[b][p]paletteuse=dither=none",
       "-loop",
       "0",
       path,

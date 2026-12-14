@@ -11,7 +11,7 @@ Inspect the target project's package manager, routes, existing chart components,
 
 ## Install the component
 
-Use the package manager already used by the target app to add `@fontsource-variable/jetbrains-mono`. This component is distributed as source. Do not install an unrelated package named devgraph.
+Use the package manager already used by the target app to add `@fontsource-variable/jetbrains-mono` and `lucide-react`. This component is distributed as source. Do not install an unrelated package named devgraph.
 
 Run the helper with the target component directory. Resolve the script relative to this file. The helper locates the checkout or the bundled assets in the portable skill. For a separately installed skill without assets, pass a devGraph checkout as the second argument.
 
@@ -19,7 +19,7 @@ Run the helper with the target component directory. Resolve the script relative 
 node <skill-directory>/scripts/install.mjs <target-app>/components/devgraph [devGraph-checkout]
 ```
 
-It copies DevGraph.tsx, Elements.tsx, Sprites.tsx, graph.css, PaperMono-Variable.woff2 and PaperMono-OFL.txt. It leaves matching files alone and aborts before copying if an existing file differs. Review local edits before upgrading. Keep the files together. Adapt the import below to the app's layout.
+It copies registry.ts, TreeSelect.tsx, DPPL-1.0.txt, DevGraph.tsx, Elements.tsx, Sprites.tsx, graph.css, PaperMono-Variable.woff2 and PaperMono-OFL.txt. It leaves matching files alone and aborts before copying if an existing file differs. Review local edits before upgrading. Keep the files together. Adapt the import below to the app's layout.
 
 ## Supply real data
 
@@ -45,9 +45,9 @@ Serpent eats counts from left to right. Sun combines the row and scatters the di
 
 ## Animation modes and tree selectors
 
-The configuration UI uses searchable, collapsible tree selectors instead of flat dropdowns. There are five controls, each independently hideable, collapsible, configurable, and stretchable:
+The configuration UI supports searchable, collapsible trees and native dropdowns. There are five controls, each independently hideable, collapsible, configurable, and stretchable:
 
-- **Category** — narrows artwork: `All`, `General`, `Anime/Demon Slayer`, `Anime/Original Anime`
+- **Category** — narrows artwork: `All`, `General`, `Demon Slayer`, `Original Anime`
 - **Graph style** — tree of `General/` and `Anime/<name>/` groups, alphabetical
 - **Art variant** — `HD` or `Pixelated`
 - **Animation mode** — `Style-specific` (default), `Single`, or `Off`
@@ -83,7 +83,7 @@ Skip color variants — one color plus one B&W is enough. Omit `color` for each 
 
 ## Examples
 
-All animation examples are in `examples/animated/README.md` (48 animated GIFs, HD and Pixelated pairs) and `examples/showcase/README.md` (static previews). `docs/playground.md` documents example rendering and verification with Playwright.
+See `examples/README.md` for rendering. The /examples route compares all effects. Use pickerType="native" for dropdowns or "tree" for searchable trees.
 
 ## Verify
 

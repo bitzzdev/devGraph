@@ -2,9 +2,9 @@
 
 Plot daily Git activity in React with 24 chart styles. Use the built-in dropdown to switch styles without reloading, or hide it for a fixed chart.
 
-[Usage and props](docs/usage.md) · [Run the playground](docs/playground.md) · [48 animated examples](examples/animated/README.md) · [Static previews](examples/showcase/README.md)
+[Usage and props](docs/usage.md) · [Run the playground](docs/playground.md) · [Animation gallery and rendering guide](examples/README.md)
 
-![Fire consumes and restores the counts for seven days of public contributions](examples/animated/Fire.gif)
+![Fire consumes and restores the counts for seven days of public contributions](examples/gallery/Fire-Fire-HD.gif)
 
 ## AI integration skill
 
@@ -17,10 +17,10 @@ Example request: “Use $devgraph to add a pixelated contribution calendar to my
 Install the font dependency in your React or Next.js project.
 
 ```sh
-npm install @fontsource-variable/jetbrains-mono
+npm install @fontsource-variable/jetbrains-mono lucide-react
 ```
 
-Copy [DevGraph.tsx](app/DevGraph.tsx), [Elements.tsx](app/Elements.tsx), [Sprites.tsx](app/Sprites.tsx), [graph.css](app/graph.css), [PaperMono-Variable.woff2](app/PaperMono-Variable.woff2) and [its license](app/PaperMono-OFL.txt) into the same folder. Put this example beside them.
+Copy [TreeSelect.tsx](app/TreeSelect.tsx), [registry.ts](app/registry.ts), [DevGraph.tsx](app/DevGraph.tsx), [Elements.tsx](app/Elements.tsx), [Sprites.tsx](app/Sprites.tsx), [graph.css](app/graph.css), [PaperMono-Variable.woff2](app/PaperMono-Variable.woff2) and [its license](app/PaperMono-OFL.txt) into the same folder. Put this example beside them.
 
 ```tsx
 import DevGraph from "./DevGraph"
@@ -55,11 +55,11 @@ All 24 charts have an **Art variant** menu. Choose HD for smooth vector art or P
 
 | Serpent in Pixelated | Sun in HD |
 | --- | --- |
-| ![Snake eating the counts in sequence](examples/animated/pixelated/Serpent.gif) | ![Sun pulls in digits and launches them outward](examples/animated/Sun.gif) |
+| ![Snake eating the counts in sequence](examples/gallery/Serpent-Serpent-Pixelated.gif) | ![Sun pulls in digits and launches them outward](examples/gallery/Sun-Sun-HD.gif) |
 
-[Compare all 24 pairs](examples/animated/README.md) or [read how each theme moves](docs/usage.md#elemental-animations). Set `visible={{ motion: false }}` for a still chart.
+[Compare all 24 pairs](examples/README.md) or [read how each theme moves](docs/usage.md#elemental-animations). Set `visible={{ motion: false }}` for a still chart.
 
-The live component respects reduced motion. GIFs loop independently. [View still images](examples/showcase/README.md) for a motion-free gallery.
+The live component respects reduced motion. GIFs loop independently. Use the [local gallery](http://localhost:3000/examples) to compare all 2,304 chart, effect, variant and palette combinations.
 
 ## Contributing
 

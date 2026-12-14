@@ -21,7 +21,7 @@ export function Fixed({ data }: { data: Point[] }) {
 
 ### Built-in picker
 
-The dropdown works without a callback. Limit the choices and their order with `allowedStyles`. An empty list renders nothing. If the selected style is missing, the first allowed style appears.
+The dropdown works without a callback. Limit the choices with `allowedStyles`. An empty list renders nothing. If the selected style is missing, the first allowed style appears.
 
 ```tsx
 <DevGraph data={data} style="Insect"
@@ -150,7 +150,7 @@ Set `variant="Pixelated"` for sprites and block digits. In a client component, p
 | Spirit | The digits float away and reappear from below. |
 | Sigil | The numbers spin into a shrinking portal and unwind. |
 
-[See HD and Pixelated GIFs side by side](../examples/animated/README.md).
+[See HD and Pixelated GIFs side by side](../examples/README.md).
 
 ## Mixing artwork and motion
 
@@ -173,6 +173,8 @@ Set `variant="Pixelated"` for sprites and block digits. In a client component, p
 ```
 
 Category defaults to All. The exported `groups` map contains General, Demon Slayer and Original Anime. Categories without allowed artwork disappear. Changing categories picks the first available style if the current style falls outside the group. The animation menu stays independent of category. Auto follows the artwork. Single remembers one effect across style changes. Off, `visible.motion=false` and system reduced motion suppress animation.
+
+Use `pickerType="tree"` (component default) for searchable category, chart and animation trees or `pickerType="native"` for dropdowns (playground default). Each control can collapse independently. Set `pickerLabels={{ animationPicker: "Effect" }}` to change a label. Auto and StyleSpecific both use the registered default animation.
 
 The five dropdowns wrap and stretch by default. Set `pickerLayout="compact"` for content sizing. Optional `pickerWidths` values set each flex basis in pixels or CSS lengths. Each picker accepts its own visibility flag. Use `visible={{ picker: false }}` for a fixed chart. Set `onCategoryChange`, `onAnimationModeChange`, `onAnimationChange`, `onStyleChange` and `onVariantChange` in a client component to receive user selections. Changing a corresponding prop resets its local selection.
 
